@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { ArrowRight, Bell, Clock, Moon, Sunrise, BookOpen, ChevronDown, ChevronUp, Volume2, Play, Square, Save } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";

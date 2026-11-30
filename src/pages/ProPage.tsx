@@ -1,6 +1,6 @@
 import { arabicDigits } from "@/lib/displayFormat";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ArrowRight, Check, Sparkles, ShieldCheck, Crown, Gift, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

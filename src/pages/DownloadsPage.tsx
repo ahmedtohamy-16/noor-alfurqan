@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { CheckCircle2, Download, Loader2, Pause, Play, RotateCcw, Save, Trash2, XCircle, Clock, HardDrive, ListChecks, X } from 'lucide-react';
 import Header from '@/components/Header';
 import QuranTextDownloads from '@/components/QuranTextDownloads';

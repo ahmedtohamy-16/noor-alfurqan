@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, Loader2, Search, Sparkles, Square } from "lucide-react";
 import { supabase } from "@/integrations/supabase/untypedClient";
 import { useAuth } from "@/hooks/useAuth";

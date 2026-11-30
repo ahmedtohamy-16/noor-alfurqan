@@ -1,5 +1,5 @@
 import { BookMarked, ChevronRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { arabicDigits } from "@/lib/displayFormat";
 

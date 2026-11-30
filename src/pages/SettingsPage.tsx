@@ -1,5 +1,5 @@
 import { ArrowRight, Moon, Sun, LogOut, User, Clock, Shield, Bell, Sunrise, Type, Headphones, Palette, Info, Settings, Save, RotateCcw, Loader2, Check } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";

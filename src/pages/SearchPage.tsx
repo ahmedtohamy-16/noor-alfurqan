@@ -3,7 +3,7 @@ import { parseQuranReference, validQuranReference } from "@/lib/quranReferenceRu
 import { normalizeArabic } from "@/lib/arabicNormalize";
 import { searchAyahsAsync } from "@/data/quranAyats";
 import { useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link } from "@/lib/router-compat";
 import { Search, ArrowRight, BookOpen, Hash } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

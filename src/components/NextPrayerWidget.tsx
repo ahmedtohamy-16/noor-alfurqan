@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Clock, MapPin, ChevronLeft } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useUserSettings } from "@/hooks/useUserSettings";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import LocationPickerModal from "./LocationPickerModal";
 import { arabicDigits } from "@/lib/displayFormat";
 import { arabicCityLabel, hasLocationCoordinates } from "@/lib/cityNames";

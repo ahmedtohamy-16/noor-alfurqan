@@ -1,5 +1,5 @@
 import { ayahCountLabel } from "@/lib/displayFormat";
-import { useParams, Link, useSearchParams, useLocation } from "react-router-dom";
+import { useParams, Link, useSearchParams, useLocation } from "@/lib/router-compat";
 import { parseQuranReference, validQuranReference } from "@/lib/quranReferenceRules";
 import NotFound from "./NotFound";
 import { useQuery } from "@tanstack/react-query";

@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { SITE_URL } from "@/components/PageSeo";
 
 /** Per-route title/description/canonical for public pages without their own PageSeo; noindex for private pages. */

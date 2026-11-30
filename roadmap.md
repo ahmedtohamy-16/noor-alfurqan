@@ -34,3 +34,14 @@
 - [x] Fix Arabic GPS city in cached and newly detected locations
 - [x] Support direct /juz/:id links
 - [x] Check tasbih overflow across page states, 320–1280px, light/dark, long custom dhikr
+
+## SEO and deep links
+- [ ] Migrate to server rendering and preserve route/account protections
+- [ ] Real 404 and canonical redirects for numeric and unknown paths
+- [ ] Server-visible Quran, mushaf and section content, Arabic metadata/schema
+- [ ] Ayah, mushaf, reciter, city and content deep links
+- [ ] Full split sitemaps, robots and per-surah sharing images
+- [ ] Verify HTTP statuses, no-JavaScript content and browser flows
+- [ ] Published checks and Search Console submission — pending publication and verified access for nooralfurqan.app
+- [ ] Optional dedicated city/recitation pages — awaiting owner decision
+- [ ] Restore offline app-shell support after the standard migration

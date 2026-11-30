@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { AzkarHome, AzkarReader } from "@/components/azkar/AzkarViews";
 import { ArrowRight, ChevronLeft, Check, Play, Pause, Volume2, VolumeX, Search, Download, Bell, BellOff, X, Share2, Shield, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";

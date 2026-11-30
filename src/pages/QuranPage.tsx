@@ -2,7 +2,7 @@ import { arabicDigits, westernDigits, ayahCountLabel } from "@/lib/displayFormat
 import { parseQuranReference, validQuranReference } from "@/lib/quranReferenceRules";
 import { normalizeArabic } from "@/lib/arabicNormalize";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { ArrowRight, Book, Search, Hash, BookOpen } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";

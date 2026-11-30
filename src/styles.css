@@ -1,9 +1,58 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-sidebar-background: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-quran-text: hsl(var(--quran-text));
+  --color-quran-verse: hsl(var(--verse-number));
+  --color-surah-card: hsl(var(--surah-card));
+  --color-surah-card-hover: hsl(var(--surah-card-hover));
+  --font-quran: "Noor Amiri", "Amiri", serif;
+  --font-arabic: "Cairo", "Tajawal", sans-serif;
+  --font-ui: "Cairo", "Tajawal", sans-serif;
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-slide-up: slide-up 0.5s ease-out;
+  --animate-scale-in: scale-in 0.3s ease-out;
+}
 @font-face { font-family: 'Noor Amiri'; font-style: normal; font-weight: 400; font-display: swap; src: url('/__l5e/assets-v1/47058610-2864-4c94-b3ba-741ea86a57d8/amiri-regular.ttf') format('truetype'); }
 @font-face { font-family: 'Noor Amiri'; font-style: normal; font-weight: 700; font-display: swap; src: url('/__l5e/assets-v1/de522e7c-8041-4082-ba98-3632058d3b96/amiri-bold.ttf') format('truetype'); }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+
+
+
 
 /* Note: Fonts are loaded non-blocking in index.html */
 
@@ -257,3 +306,8 @@
 .share-swatch-silver { background: hsl(var(--share-silver)); }
 .share-swatch-sage { background: hsl(var(--share-sage)); }
 .share-swatch-rose { background: hsl(var(--share-rose)); }
+
+@keyframes fade-in {from {opacity:0} to {opacity:1}}
+@keyframes slide-up {from {opacity:0;transform:translateY(20px)} to {opacity:1;transform:translateY(0)}}
+@keyframes scale-in {from {opacity:0;transform:scale(.95)} to {opacity:1;transform:scale(1)}}
+@utility container { margin-inline: auto; padding-inline: 2rem; @media (width >= 1400px) {max-width:1400px;} }

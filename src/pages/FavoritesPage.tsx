@@ -1,5 +1,5 @@
 import { Heart, Trash2, BookOpen, LogIn, CloudUpload } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

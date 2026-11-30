@@ -1,7 +1,7 @@
 import { arabicDigits } from "@/lib/displayFormat";
 import { BookOpen, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface LastReadCardProps {
   surahName: string;

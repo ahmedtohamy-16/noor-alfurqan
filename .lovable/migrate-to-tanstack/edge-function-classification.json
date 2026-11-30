@@ -1,0 +1,58 @@
+{
+  "functions": [
+    {
+      "name": "hadith-api",
+      "classification": "webhook receiver",
+      "signal": "Public cross-origin endpoint; broad CORS and fixed URL",
+      "outcome": "left"
+    },
+    {
+      "name": "moderate-content",
+      "classification": "unknown",
+      "signal": "No direct src call sites; deployed authenticated AI endpoint",
+      "outcome": "left"
+    },
+    {
+      "name": "prophet-story-audio",
+      "classification": "internal-only",
+      "signal": "Authenticated ElevenLabs service; existing secrets remain in external Supabase",
+      "outcome": "left"
+    },
+    {
+      "name": "quran-topic-suggestions",
+      "classification": "internal-only",
+      "signal": "Project rule requires authenticated Edge Function with server-side Pro/denial checks",
+      "outcome": "left"
+    },
+    {
+      "name": "register-push-token",
+      "classification": "internal-only",
+      "signal": "Existing external Supabase push-registration endpoint retained",
+      "outcome": "left"
+    },
+    {
+      "name": "scheduled-notifications",
+      "classification": "cron target",
+      "signal": "X-Cron-Secret scheduler contract and scheduled name",
+      "outcome": "left"
+    },
+    {
+      "name": "send-push-notification",
+      "classification": "cron target",
+      "signal": "Accepts CRON_SECRET_TOKEN, fixed scheduler target",
+      "outcome": "left"
+    },
+    {
+      "name": "test-notification",
+      "classification": "unknown",
+      "signal": "No direct src caller; existing URL presumed external",
+      "outcome": "left"
+    },
+    {
+      "name": "username-sign-in",
+      "classification": "internal-only",
+      "signal": "Project rule requires username sign-in Edge Function; service-role email resolution retained",
+      "outcome": "left"
+    }
+  ]
+}

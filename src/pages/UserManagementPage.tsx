@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/untypedClient";
 import { useState, useEffect } from "react";
 import { arabicDigits } from "@/lib/displayFormat";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Users,
   Search,

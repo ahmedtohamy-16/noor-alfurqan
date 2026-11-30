@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { BookOpen, Share2, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { arabicDigits } from "@/lib/displayFormat";
 
 // Curated daily verses with surah/ayah refs for navigation

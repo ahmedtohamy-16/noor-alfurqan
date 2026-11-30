@@ -4,7 +4,7 @@ import { recommendedPrayerMethod } from "@/lib/prayerMethods";
 import { arabicCityLabel, hasLocationCoordinates } from "@/lib/cityNames";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   MapPin,
   Download,
