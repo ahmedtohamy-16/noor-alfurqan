@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -52,6 +53,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -83,6 +85,7 @@ export type Database = {
           session_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count: number
           created_at?: string
@@ -107,6 +110,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -124,16 +128,17 @@ export type Database = {
           created_at: string
           deleted: boolean
           namespace: string
-          payload: Json
+          payload: NonNullable<Json>
           record_key: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted?: boolean
           namespace: string
-          payload?: Json
+          payload?: NonNullable<Json>
           record_key: string
           updated_at?: string
           user_id: string
@@ -142,7 +147,7 @@ export type Database = {
           created_at?: string
           deleted?: boolean
           namespace?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           record_key?: string
           updated_at?: string
           user_id?: string
@@ -172,6 +177,7 @@ export type Database = {
           id: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           display_name?: string | null
           id?: string | null
@@ -198,7 +204,7 @@ export type Database = {
       is_reserved_username: { Args: { name: string }; Returns: boolean }
       merge_user_json: { Args: { base: Json; patch: Json }; Returns: Json }
       read_account_state: { Args: { expected_owner: string }; Returns: Json }
-      read_user_state: { Args: never; Returns: Json }
+      read_user_state: { Args: Record<PropertyKey, never>; Returns: Json }
       sync_account_state: {
         Args: { changes: Json; expected_owner: string }
         Returns: undefined
