@@ -15,4 +15,5 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: { server: { proxy: { "/__l5e/assets-v1/": { target: "https://nooralfurqan.app", changeOrigin: true } } } },
 });

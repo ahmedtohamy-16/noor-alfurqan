@@ -42,6 +42,9 @@ import CitySearchCombobox from "@/components/CitySearchCombobox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
+import type { LinkCity } from '@/lib/deepLinkRules';
+import type { PrayerDay } from '../../supabase/functions/_shared/prayerTimeRules';
+
 interface PrayerTimesData {
   Fajr: string;
   Sunrise: string;
@@ -62,9 +65,11 @@ const prayers = [
 
 const monthNames = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
-const PrayerTimesPage = () => {
+const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initialNow }: { linkedCity?: LinkCity; explicitCity?: boolean; initialDays?: PrayerDay[]; initialNow?: number }) => {
   const navigate = useNavigate();
-  const { settings, updateSettings, updateLocation, autoDetectLocation } = useUserSettings();
+  const { settings: savedSettings, updateSettings, updateLocation, autoDetectLocation } = useUserSettings();
+  const useLink = !!linkedCity && (explicitCity || !hasLocationCoordinates(savedSettings.latitude, savedSettings.longitude));
+  const settings = useLink && linkedCity ? { ...savedSettings, latitude: linkedCity.latitude, longitude: linkedCity.longitude, city_name: linkedCity.name, country_code: linkedCity.country, timezone: linkedCity.timeZone, prayer_method: linkedCity.method } : savedSettings;
   const { theme } = useTheme();
   const { playAdhan, previewAdhan, getAdhanUrl, stopAdhan } = useAdhanAudio();
   const isDark = theme === "dark";
@@ -82,7 +87,7 @@ const PrayerTimesPage = () => {
 
   const [isSavingSettings, setIsSavingSettings] = useState(false);
 
-  const schedule = usePrayerSchedule();
+  const schedule = usePrayerSchedule({ context: useLink && linkedCity ? { latitude: linkedCity.latitude, longitude: linkedCity.longitude, timeZone: linkedCity.timeZone, method: linkedCity.method, school: 0 } : undefined, initialDays: useLink ? initialDays : undefined, initialNow });
   const { prayerTimes, nextPrayer, countdown, days, context, date, isLoading: isLoadingTimes, isFetching: isFetchingTimes, error: prayerError, refetch: refetchPrayer } = schedule;
   const h = schedule.hijri;
   const hijriDate = h ? arabicDigits(`${h.weekday.ar}، ${h.day} ${h.month.ar} ${h.year}هـ`) : "";

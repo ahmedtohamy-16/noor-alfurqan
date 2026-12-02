@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
+import { Blob as NodeBlob } from 'node:buffer';
+// Response.blob and fake IndexedDB use the Node realm in this test runtime.
+Object.defineProperty(globalThis, 'Blob', { configurable: true, value: NodeBlob });
 
 const mem = new Map<string, string>();
 Object.assign(globalThis, {

@@ -52,7 +52,22 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const result = await normalizeCatastrophicSsrResponse(response);
+      const url = new URL(request.url);
+      if (result.status === 307) {
+        const target = result.headers.get('location');
+        if (target && new URL(target, url).pathname === url.pathname.replace(/\/$/, '')) {
+          return new Response(result.body, { status: 301, headers: result.headers });
+        }
+      }
+      const publicPath = /^\/(?:surah\/|mushaf(?:\/|$)|juz\/|quran(?:\/|$)|tasbih$|azkar$|hadith$|asma-ul-husna$|prophet-stories$|ruqyah$|lessons$|prayer-times$)/.test(url.pathname) || url.pathname === '/';
+      if (result.headers.get('content-type')?.includes('text/html')) {
+        const headers = new Headers(result.headers);
+        headers.set('cache-control', publicPath && result.status === 200 && !request.headers.has('authorization') && !request.headers.has('cookie')
+          ? `public, max-age=0, s-maxage=${url.pathname === '/prayer-times' ? 300 : 3600}, stale-while-revalidate=86400` : 'private, no-store');
+        return new Response(result.body, { status: result.status, statusText: result.statusText, headers });
+      }
+      return result;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

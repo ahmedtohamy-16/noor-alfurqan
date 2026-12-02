@@ -72,7 +72,7 @@ export const getGuestData = (): GuestData => {
     pinnedHadith: getData(GUEST_STORAGE_KEYS.PINNED_HADITH),
     dailyWird: getData(`dailyWird_${new Date().toLocaleDateString("en-CA")}`) || getData(GUEST_STORAGE_KEYS.DAILY_WIRD),
     tasbihStats: getData(GUEST_STORAGE_KEYS.TASBIH_STATS),
-    selectedReciter: localStorage.getItem(GUEST_STORAGE_KEYS.SELECTED_RECITER),
+    selectedReciter: typeof window !== "undefined" ? (() => { try { return localStorage.getItem(GUEST_STORAGE_KEYS.SELECTED_RECITER); } catch { return null; } })() : null,
   };
 };
 

@@ -157,7 +157,7 @@ export const useFavorites = () => {
 
   const isFavorite = (surahNumber: number, ayahNumber: number) => {
     if (!user) {
-      return isGuestFavorite(surahNumber, ayahNumber);
+      return favorites.some(fav => fav.surah_number === surahNumber && fav.ayah_number === ayahNumber);
     }
     return favorites.some(
       (fav) => fav.surah_number === surahNumber && fav.ayah_number === ayahNumber

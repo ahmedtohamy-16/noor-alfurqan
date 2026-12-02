@@ -6,7 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BookOpen, Headphones, Settings2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { surahs } from "@/data/surahs";
-import { getAyahsBySurahAsync } from "@/data/quranAyats";
+import { getAyahsBySurahAsync, type QuranAyah } from "@/data/quranAyats";
+import { useNavigate } from "@/lib/router-compat";
+import { toast } from "sonner";
+import { reciterFromLink } from "@/lib/deepLinkRules";
 import Header from "@/components/Header";
 import PageSeo from "@/components/PageSeo";
 import TafsirDialog from "@/components/TafsirDialog";
@@ -61,11 +64,12 @@ const fetchTranslation = async (surahNumber: string, edition: string): Promise<A
   return data.data.ayahs;
 };
 
-const SurahPage = () => {
-  const { surahNumber } = useParams<{ surahNumber: string }>();
+const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
+  const { surahNumber, ayahNumber } = useParams<{ surahNumber: string; ayahNumber?: string }>();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const highlightAyah = searchParams.get("ayah") ?? location.hash.match(/^#ayah-(.+)$/)?.[1] ?? null;
+  const highlightAyah = ayahNumber ?? searchParams.get("ayah") ?? location.hash.match(/^#ayah-(.+)$/)?.[1] ?? null;
   const requestedReference = highlightAyah === null ? null : parseQuranReference(`${surahNumber}:${highlightAyah}`);
   const invalidRequestedAyah = highlightAyah !== null && !validQuranReference(requestedReference);
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
@@ -82,6 +86,11 @@ const SurahPage = () => {
   const [downloadAyahNumber, setDownloadAyahNumber] = useState<number | null>(null);
   const [downloadGlobalAyahNumber, setDownloadGlobalAyahNumber] = useState<number | null>(null);
   const globalAudio = useGlobalAudio();
+  const linkReciterId = searchParams.get("reciter");
+  const autoplay = searchParams.get("autoplay") === "1";
+  const linkedReciter = linkReciterId ? reciterFromLink(linkReciterId) : undefined;
+  const autoplayAttempted = useRef<string | null>(null);
+  useEffect(() => { if (linkedReciter) globalAudio.setLinkReciter(linkedReciter); }, [linkedReciter?.id, globalAudio.setLinkReciter]);
   const ayahRefs = useRef<{ [key: number]: HTMLSpanElement | null }>({});
   const readingBarRef = useRef<HTMLDivElement | null>(null);
   const [readingPosition, setReadingPosition] = useState({ surah: surahNumber, index: 0 });
@@ -94,6 +103,7 @@ const SurahPage = () => {
     isError,
   } = useQuery({
     queryKey: ["surahLocalAyahs", surahNumber],
+    initialData: initialAyahs,
     queryFn: () => getAyahsBySurahAsync(Number(surahNumber)),
     enabled: !!surahNumber,
     staleTime: 1000 * 60 * 60,
@@ -231,6 +241,13 @@ const SurahPage = () => {
     }
   }, [highlightAyah, invalidRequestedAyah, surah]);
 
+  useEffect(() => {
+    if (invalidRequestedAyah) {
+      toast.info("الآية غير موجودة؛ تم فتح بداية السورة");
+      navigate(`/surah/${surahNumber}`, { replace: true });
+    }
+  }, [invalidRequestedAyah, surahNumber, navigate]);
+
   // Scroll to current playing ayah
   useEffect(() => {
     if (globalAudio.currentSurah?.number === surah?.number && surah) {
@@ -273,6 +290,14 @@ const SurahPage = () => {
     }
   }, [surah, surahInfo, globalAudio]);
 
+  useEffect(() => {
+    const key = `${surahNumber}:${linkedReciter?.id ?? "default"}`;
+    if (!autoplay || !surah || autoplayAttempted.current === key) return;
+    autoplayAttempted.current = key;
+    if (linkedReciter) globalAudio.setLinkReciter(linkedReciter);
+    globalAudio.playSurah({ number: surah.number, name: surahInfo?.name || "", ayahs: surah.ayahs }, 0);
+  }, [autoplay, surah?.number, linkedReciter?.id]);
+
   const convertToArabicNumber = (num: number): string => {
     const arabicNumbers = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
     return num.toString().split("").map((digit) => arabicNumbers[parseInt(digit)]).join("");
@@ -289,8 +314,6 @@ const SurahPage = () => {
     ];
     return colors[index % colors.length];
   };
-
-  if (invalidRequestedAyah) return <NotFound />;
 
   if (error) {
     return (
@@ -319,7 +342,7 @@ const SurahPage = () => {
         <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-x-3 gap-y-2 mb-5">
           <Link to="/quran"><Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label="العودة لقائمة السور"><ArrowRight className="w-5 h-5" /></Button></Link>
           <div className="text-center min-w-0">
-            <h1 className="text-3xl md:text-4xl leading-relaxed font-bold text-foreground font-quran">{surahInfo?.name}</h1>
+            <h1 className="text-3xl md:text-4xl leading-relaxed font-bold text-foreground font-quran">سورة {surahInfo?.name}</h1>
             <p className="text-muted-foreground text-sm flex flex-wrap justify-center items-center gap-2 mt-1">
               <span>{surahInfo?.revelationType === "Meccan" ? "مكية" : "مدنية"}</span>
               <span aria-hidden="true">•</span>
@@ -385,7 +408,8 @@ const SurahPage = () => {
           <div className="col-span-3 flex justify-center">
             <Button variant="ghost" onClick={playSurahFromStart} disabled={!surah} className="h-11 gap-2 text-primary rounded-full px-5">
               <Headphones className="w-4 h-4" />
-              استماع للسورة
+              {autoplay && !globalAudio.isPlaying ? "تشغيل التلاوة" : "استماع للسورة"}
+              {linkedReciter && <span className="text-sm">— {linkedReciter.nameArabic}</span>}
             </Button>
           </div>
         </div>

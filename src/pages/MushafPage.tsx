@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useSearchParams, Link } from "@/lib/router-compat";
+import { useSearchParams, Link, useParams, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
 import { useReadingStats } from "@/hooks/useReadingStats";
-import { getAyahsByPageAsync } from "@/data/quranAyats";
+import { getAyahsByPageAsync, type QuranAyah } from "@/data/quranAyats";
 import { surahs } from "@/data/surahs";
 
 import { arabicDigits, westernDigits } from "@/lib/displayFormat";
@@ -18,12 +18,14 @@ import AyahOptionsMenu from "@/components/AyahOptionsMenu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 const toAr = (n: number) => n.toLocaleString("ar-EG");
 
-const MushafPage = () => {
+const MushafPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
+  const { pageNumber } = useParams<{ pageNumber?: string }>();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawPage = searchParams.get("page") || "1";
-  const parsedPage = Number(rawPage);
-  const invalidPage = !Number.isInteger(parsedPage) || parsedPage < 1 || parsedPage > TOTAL_PAGES;
-  const initialPage = invalidPage ? 1 : parsedPage;
+  const rawPage = pageNumber || searchParams.get("page") || "1";
+  const parsedPage = Number(westernDigits(rawPage));
+  const invalidPage = !!pageNumber && (!Number.isInteger(parsedPage) || parsedPage < 1 || parsedPage > TOTAL_PAGES);
+  const initialPage = !Number.isInteger(parsedPage) || parsedPage < 1 || parsedPage > TOTAL_PAGES ? 1 : parsedPage;
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [inputPage, setInputPage] = useState(arabicDigits(initialPage));
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
@@ -36,6 +38,11 @@ const MushafPage = () => {
     isError,
   } = useQuery({
     queryKey: ["mushafPageAyahs", currentPage],
+    initialData: initialAyahs?.filter(a => a.page_number === currentPage).map(a => ({
+      number: a.id, text: a.text_uthmani, numberInSurah: a.ayat_number_in_sura,
+      surah: { number: a.sura_id, name: surahs.find(s => s.number === a.sura_id)?.name || "", englishName: surahs.find(s => s.number === a.sura_id)?.englishName || "" },
+      page: a.page_number,
+    })),
     queryFn: async () => {
       const ayahs = await getAyahsByPageAsync(currentPage);
       return ayahs.map((a) => {
@@ -62,8 +69,8 @@ const MushafPage = () => {
   // Follow direct links and browser history without rewriting their page.
   useEffect(() => {
     if (invalidPage) return;
-    setCurrentPage(parsedPage);
-    setInputPage(arabicDigits(parsedPage));
+    setCurrentPage(initialPage);
+    setInputPage(arabicDigits(initialPage));
   }, [parsedPage, invalidPage]);
   useEffect(() => {
     if (invalidPage || !pageAyahs.length || document.visibilityState !== "visible") return;
@@ -88,7 +95,7 @@ const MushafPage = () => {
     if (page >= 1 && page <= TOTAL_PAGES) {
       setCurrentPage(page);
       setInputPage(arabicDigits(page));
-      setSearchParams({ page: page.toString() });
+      navigate(`/mushaf/${page}`);
     }
   };
 
@@ -138,6 +145,7 @@ const MushafPage = () => {
       <Header />
 
       <main className="container mx-auto px-4 py-6 arabic-ui">
+        <h1 className="text-xl font-bold mb-4">المصحف الشريف — الصفحة {arabicDigits(currentPage)}</h1>
         {/* Page Navigation Header */}
         <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
           <Link to="/quran">

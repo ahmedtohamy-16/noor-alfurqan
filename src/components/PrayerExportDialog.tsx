@@ -97,7 +97,7 @@ const PrayerExportDialog = ({
   const finalLng = useCustomLocation && selectedCity ? selectedCity.longitude : defaultLng;
   const finalCityName = arabicCityName(useCustomLocation && selectedCity ? selectedCity.name_ar : defaultCityName);
 
-  const exportZone = hasLocationCoordinates(finalLat, finalLng) ? tzLookup(finalLat, finalLng) : "UTC";
+  const exportZone = typeof finalLat === "number" && typeof finalLng === "number" && hasLocationCoordinates(finalLat, finalLng) ? tzLookup(finalLat, finalLng) : "UTC";
   const exportMethod = useCustomLocation && selectedCountry ? recommendedPrayerMethod(selectedCountry) : method;
   const exportContext = { latitude: finalLat ?? 0, longitude: finalLng ?? 0, method: exportMethod, school: madhab, timeZone: exportZone };
 

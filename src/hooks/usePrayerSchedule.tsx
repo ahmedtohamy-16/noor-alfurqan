@@ -25,16 +25,16 @@ export async function fetchPrayerDay(context: PrayerContext, date: string): Prom
   pending.set(url, request);
   try { return await request; } finally { pending.delete(url); }
 }
-export function usePrayerSchedule() {
+export function usePrayerSchedule(options?: { context?: PrayerContext; initialDays?: PrayerDay[]; initialNow?: number }) {
   const { settings } = useUserSettings();
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(options?.initialNow ?? Date.now());
   useEffect(() => { const update = () => setNow(Date.now()); const timer = setInterval(update, 1000); window.addEventListener('focus', update); return () => { clearInterval(timer); window.removeEventListener('focus', update); }; }, []);
-  const hasLocation = hasLocationCoordinates(settings.latitude, settings.longitude);
-  const lat = settings.latitude ?? 0, lng = settings.longitude ?? 0;
-  const timeZone = hasLocation ? tzLookup(lat, lng) : settings.timezone || 'UTC';
+  const hasLocation = !!options?.context || hasLocationCoordinates(settings.latitude, settings.longitude);
+  const lat = options?.context?.latitude ?? settings.latitude ?? 0, lng = options?.context?.longitude ?? settings.longitude ?? 0;
+  const timeZone = options?.context?.timeZone ?? (hasLocation ? tzLookup(lat, lng) : settings.timezone || 'UTC');
   const date = localDateAt(new Date(now), timeZone);
-  const context: PrayerContext = { latitude: lat, longitude: lng, timeZone, method: settings.prayer_method || recommendedPrayerMethod(settings.country_code), school: settings.prayer_madhab };
-  const query = useQuery({ queryKey: ['prayerSchedule', lat, lng, context.method, context.school, timeZone, date], queryFn: () => Promise.all([fetchPrayerDay(context, date), fetchPrayerDay(context, nextDate(date))]), enabled: hasLocation, staleTime: 3600000, gcTime: 86400000, retry: 1 });
+  const context: PrayerContext = options?.context ?? { latitude: lat, longitude: lng, timeZone, method: settings.prayer_method || recommendedPrayerMethod(settings.country_code), school: settings.prayer_madhab };
+  const query = useQuery({ queryKey: ['prayerSchedule', lat, lng, context.method, context.school, timeZone, date], queryFn: () => Promise.all([fetchPrayerDay(context, date), fetchPrayerDay(context, nextDate(date))]), initialData: options?.initialDays, enabled: hasLocation, staleTime: 3600000, gcTime: 86400000, retry: 1 });
   const day = query.data?.[0];
   useEffect(() => { if (day) rememberFajrTime(day.timings.Fajr); }, [day?.timings.Fajr]);
   const nextPrayer = upcomingPrayer(query.data || [], now);

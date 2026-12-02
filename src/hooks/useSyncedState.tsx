@@ -12,6 +12,7 @@ const subscribeGuest = (fn: () => void) => { guestListeners.add(fn); return () =
 /** Supabase account-scoped cache; guest storage never silently becomes another member's state. */
 export function useSyncedState<T>(namespace: string, key: string, defaultValue: T, guestKey?: string) {
   const { user } = useAuth();
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   useSyncExternalStore(subscribeUserState, userStateRevision, userStateRevision);
   useSyncExternalStore(subscribeGuest, () => guestRevision, () => guestRevision);
   useEffect(() => { activateUserState(user?.uid || null); if (user) void loadUserState(user.uid); }, [user?.uid]);
@@ -19,7 +20,7 @@ export function useSyncedState<T>(namespace: string, key: string, defaultValue: 
   if (user) {
     const payload = getUserRow(user.uid, namespace, key);
     if (payload && 'value' in payload) value = payload.value as T;
-  } else if (guestKey) {
+  } else if (guestKey && hydrated) {
     const raw = localStorage.getItem(guestKey);
     if (raw !== null) {
       try { value = JSON.parse(raw) as T; }
@@ -34,5 +35,5 @@ export function useSyncedState<T>(namespace: string, key: string, defaultValue: 
     if (user) queueUserState(user.uid, namespace, key, { value: result });
     else if (guestKey) { localStorage.setItem(guestKey, JSON.stringify(result)); window.dispatchEvent(new Event(GUEST_EVENT)); }
   }, [user?.uid, namespace, key, guestKey]);
-  return [value, setter, { isLoading: !!user && !userStateReady(user.uid) && navigator.onLine && !userSyncError(), error: userSyncError() }] as const;
+  return [value, setter, { isLoading: !!user && !userStateReady(user.uid) && typeof navigator !== "undefined" && navigator.onLine && !userSyncError(), error: userSyncError() }] as const;
 }

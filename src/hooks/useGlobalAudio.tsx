@@ -47,6 +47,7 @@ interface GlobalAudioContextType extends GlobalAudioState {
   setVolume: (value: number) => void;
   toggleMute: () => void;
   setReciter: (reciter: Reciter) => void;
+  setLinkReciter: (reciter: Reciter) => void;
   setExpanded: (expanded: boolean) => void;
   close: () => void;
   setRepeatMode: (mode: RepeatMode) => void;
@@ -348,6 +349,8 @@ export const GlobalAudioProvider: React.FC<{ children: ReactNode }> = ({ childre
   const setVolume = useCallback((value: number) => { setVolumeState(value); setIsMuted(false); savePreferences(previous => ({ ...previous, volume: value })); }, [savePreferences]);
   const toggleMute = useCallback(() => setIsMuted((p) => !p), []);
 
+  const setLinkReciter = useCallback((reciter: Reciter) => { setSelectedReciter(reciter); live.current.selectedReciter = reciter; }, []);
+
   const setReciter = useCallback((reciter: Reciter) => {
     try { localStorage.setItem(RECITER_KEY, reciter.id); } catch { /* ignore */ }
     setSelectedReciter(reciter);
@@ -420,7 +423,7 @@ export const GlobalAudioProvider: React.FC<{ children: ReactNode }> = ({ childre
     isPlaying, isLoading, currentSurah, currentAyahIndex, progress, duration, volume, isMuted, playbackRate, setPlaybackRate,
     selectedReciter, isExpanded, isVisible, repeatMode, repeatCount, currentRepeat, rangeStart,
     rangeEnd, playMode, error, playSurah, playAyah, togglePlayPause, stop, next, previous, seek,
-    setVolume, toggleMute, setReciter, setExpanded: setIsExpanded, close, setRepeatMode,
+    setVolume, toggleMute, setReciter, setLinkReciter, setExpanded: setIsExpanded, close, setRepeatMode,
     setRepeatCount, setRangeStart, setRangeEnd, setPlayMode, cycleRepeatMode, downloadAyah,
   };
 

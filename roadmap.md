@@ -36,12 +36,16 @@
 - [x] Check tasbih overflow across page states, 320–1280px, light/dark, long custom dhikr
 
 ## SEO and deep links
-- [ ] Migrate to server rendering and preserve route/account protections
-- [ ] Real 404 and canonical redirects for numeric and unknown paths
-- [ ] Server-visible Quran, mushaf and section content, Arabic metadata/schema
-- [ ] Ayah, mushaf, reciter, city and content deep links
-- [ ] Full split sitemaps, robots and per-surah sharing images
-- [ ] Verify HTTP statuses, no-JavaScript content and browser flows
-- [ ] Published checks and Search Console submission — pending publication and verified access for nooralfurqan.app
-- [ ] Optional dedicated city/recitation pages — awaiting owner decision
-- [ ] Restore offline app-shell support after the standard migration
+- [x] TanStack server rendering; original five protected routes preserved (no account impersonation)
+- [x] True 404 for invalid surahs/pages/unknown paths; Arabic noindex 404; legacy/numeric/trailing-slash redirects
+- [x] Runtime Quran content in server HTML for all surah/page routes; Arabic route metadata, canonicals and BreadcrumbList
+- [x] Ayah and mushaf paths, invalid-ayah fallback, query city override and transient reciter selection
+- [x] Split sitemaps: 114 surahs, 604 mushaf pages, public sections; no invented lastmod; robots updated
+- [x] 114 distinct 1200x630 surah sharing cards, 134 KB maximum
+- [x] 128 tests pass; 36/36 HTTP route probes pass; mobile ayah scroll/fallback, Quran without JavaScript, hydration without errors
+- [ ] Finish 140–160-character descriptions and original editorial introductions for all sections/surahs
+- [ ] Dedicated category/hadith/story detail paths and verified text content
+- [ ] Verify autoplay fallback with real audio, city override across saved locations, and route URL updates while reading
+- [ ] Published HTTP/cache/performance checks, Rich Results validation and Search Console submission — pending publication and verified nooralfurqan.app access
+- [ ] Optional indexed city/recitation pages and AudioObject — awaiting owner decision
+- [ ] Restore offline app-shell support removed by the standard migration; downloaded scripture/audio stores remain intact
