@@ -8,6 +8,51 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
+import amiriRegular from "./src/assets/amiri-regular.ttf.asset.json";
+import amiriBold from "./src/assets/amiri-bold.ttf.asset.json";
+
+// Offline app shell. Registered only by src/lib/registerAppWorker.ts on published hosts.
+const offlineWorker = VitePWA({
+  strategies: "generateSW",
+  filename: "sw.js",
+  outDir: "dist/client",
+  registerType: "autoUpdate",
+  injectRegister: null,
+  manifest: false,
+  devOptions: { enabled: false },
+  workbox: {
+    additionalManifestEntries: [amiriRegular, amiriBold].map((asset) => ({ url: asset.url, revision: null })),
+    globIgnores: ["**/firebase-messaging-sw.js", "**/sitemap*.xml"],
+    globPatterns: ["**/*.{js,css,png,jpg,svg,ico,woff,woff2}", "data/quranAyats.json", "manifest.webmanifest"],
+    maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+    // Pages are server-rendered: there is no index.html to fall back to.
+    navigateFallback: null,
+    runtimeCaching: [
+      {
+        // No cacheName: the registration wrapper warms the default Workbox runtime cache.
+        urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/(?:~oauth|auth|reset-password|forgot-password)(?:\/|$)/.test(url.pathname),
+        handler: "NetworkFirst",
+        options: { networkTimeoutSeconds: 3 },
+      },
+      {
+        urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.+-[\w-]+\.(js|css|woff2?|png|jpg|svg)$/.test(url.pathname),
+        handler: "CacheFirst",
+        options: { cacheName: "noor-hashed-assets", expiration: { maxEntries: 150, maxAgeSeconds: 86400 * 30 } },
+      },
+      {
+        urlPattern: ({ url }) => url.hostname === "api.aladhan.com" && /^\/v1\/(timings|gToH|calendar|hijriCalendar)/.test(url.pathname),
+        handler: "NetworkFirst",
+        options: { cacheName: "noor-prayer-data", networkTimeoutSeconds: 5, cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 60, maxAgeSeconds: 86400 * 7 } },
+      },
+      {
+        urlPattern: ({ url }) => ["fonts.googleapis.com", "fonts.gstatic.com"].includes(url.hostname),
+        handler: "StaleWhileRevalidate",
+        options: { cacheName: "noor-fonts", cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 40, maxAgeSeconds: 86400 * 30 } },
+      },
+    ],
+  },
+});
 
 export default defineConfig({
   tanstackStart: {
@@ -15,5 +60,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  vite: { server: { proxy: { "/__l5e/assets-v1/": { target: "https://nooralfurqan.app", changeOrigin: true } } } },
+  vite: {
+    plugins: [offlineWorker],
+    server: { proxy: { "/__l5e/assets-v1/": { target: "https://nooralfurqan.app", changeOrigin: true } } },
+  },
 });

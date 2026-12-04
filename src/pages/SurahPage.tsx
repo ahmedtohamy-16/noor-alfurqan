@@ -243,7 +243,7 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
 
   useEffect(() => {
     if (invalidRequestedAyah) {
-      toast.info("الآية غير موجودة؛ تم فتح بداية السورة");
+      toast.info("الآية غير موجودة؛ تم فتح بداية السورة", { id: "missing-ayah" });
       navigate(`/surah/${surahNumber}`, { replace: true });
     }
   }, [invalidRequestedAyah, surahNumber, navigate]);
@@ -416,7 +416,7 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
 
         {visibleAyah && (
           <div ref={readingBarRef} role="status" aria-live="off" aria-label="موضع القراءة الحالي" className="sticky top-14 md:top-16 z-20 mb-5 flex min-h-11 items-center justify-between gap-3 border-y border-border bg-background/95 px-3 py-2 text-sm backdrop-blur-md">
-            <Link to={`/mushaf?page=${visibleAyah.page_number}`} aria-label={`فتح الصفحة ${convertToArabicNumber(visibleAyah.page_number)} في المصحف`} className="-my-2 flex min-h-11 items-center gap-2 rounded-md font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link to={`/mushaf/${visibleAyah.page_number}`} aria-label={`فتح الصفحة ${convertToArabicNumber(visibleAyah.page_number)} في المصحف`} className="-my-2 flex min-h-11 items-center gap-2 rounded-md font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               الصفحة <span className="arabic-digits" data-reading-page>{convertToArabicNumber(visibleAyah.page_number)}</span>
             </Link>

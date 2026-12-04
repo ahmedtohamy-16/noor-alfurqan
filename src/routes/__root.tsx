@@ -18,6 +18,7 @@ import GlobalAudioPlayer from '@/components/GlobalAudioPlayer';
 import WirdReminderScheduler from '@/components/WirdReminderScheduler';
 import NotFound from '@/pages/NotFound';
 import { reportLovableError } from '@/lib/lovable-error-reporting';
+import { registerAppWorker } from '@/lib/registerAppWorker';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -45,6 +46,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function GuestMigrationHandler({ children }: { children: ReactNode }) { useGuestMigration(); return <>{children}</>; }
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { void registerAppWorker().catch(error => console.warn('Offline support unavailable', error)); }, []);
   return <HelmetProvider><QueryClientProvider client={queryClient}><AuthProvider><ProProvider><ThemeProvider><ReadingSettingsProvider><GlobalAudioProvider><DownloadManagerProvider><TooltipProvider><GuestMigrationHandler>
     <WirdReminderScheduler /><Toaster /><Sonner /><Outlet /><GlobalAudioPlayer /><BottomNavigation />
   </GuestMigrationHandler></TooltipProvider></DownloadManagerProvider></GlobalAudioProvider></ReadingSettingsProvider></ThemeProvider></ProProvider></AuthProvider></QueryClientProvider></HelmetProvider>;

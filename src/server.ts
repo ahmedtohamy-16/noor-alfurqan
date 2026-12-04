@@ -63,6 +63,10 @@ export default {
       const publicPath = /^\/(?:surah\/|mushaf(?:\/|$)|juz\/|quran(?:\/|$)|tasbih$|azkar$|hadith$|asma-ul-husna$|prophet-stories$|ruqyah$|lessons$|prayer-times$)/.test(url.pathname) || url.pathname === '/';
       if (result.headers.get('content-type')?.includes('text/html')) {
         const headers = new Headers(result.headers);
+        const cacheable = publicPath && result.status === 200 && !request.headers.has('authorization') && !request.headers.has('cookie');
+        const policy = `public, max-age=0, s-maxage=${url.pathname === '/prayer-times' ? 300 : 3600}, stale-while-revalidate=86400`;
+        // Hosting rewrites cache-control on HTML; CDN-Cache-Control carries the same edge policy.
+        if (cacheable) headers.set('cdn-cache-control', policy);
         headers.set('cache-control', publicPath && result.status === 200 && !request.headers.has('authorization') && !request.headers.has('cookie')
           ? `public, max-age=0, s-maxage=${url.pathname === '/prayer-times' ? 300 : 3600}, stale-while-revalidate=86400` : 'private, no-store');
         return new Response(result.body, { status: result.status, statusText: result.statusText, headers });
