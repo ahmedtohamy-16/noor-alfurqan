@@ -34,7 +34,7 @@
 - The daily wird reminder is shown by `WirdReminderScheduler` (rules in `src/lib/wirdReminderRules.ts`) while the app is open; it fires once per day, so settings toggles always have a real effect without a server push job.
 - Reading stats count a mushaf page only after it stays visible for a dwell time in SurahPage, so opening a surah alone never records reading.
 - Hadiths use shared CSV mapping; snapshot hydration is display-only to preserve saved records.
-- TanStack routes own server heads/loaders and preserve auth wrappers; keep request-local account state. The standard migration disabled the old app-shell worker; Firebase messaging retains its separate scope.
+- TanStack routes own server heads/loaders and preserve auth wrappers; keep request-local account state. VitePWA generateSW plus one preview-guarded registrar owns offline public HTML; Firebase messaging retains its separate scope.
 - Shared numeral/location/reference rules keep UI and notifications consistent; verse hearts resolve the runtime corpus and retain existing storage.
 - Image exporters share one branding URL to avoid hosting-domain leaks.
 - Personal preferences/progress use account-scoped user_state RPCs and useSyncedState with batched changed-field writes; legacy wrappers bridge only an explicit personal allowlist, never roles, Pro or shared content.
@@ -43,3 +43,6 @@
 - Profile avatars use private UID-scoped storage and signed URLs; identity/ban guards remain authoritative.
 
 - All verse exporters share verseShareImage and locally loaded Quran/UI fonts; render the same full-text canvas for preview and download to prevent truncation, shaping drift or layout divergence.
+- Quran loaders fall back to the verified local corpus on connection failure so offline navigation needs no server.
+- Sitemap lastmod uses reviewed significant page-content changes, never build time or arbitrary file commits.
+- Shared HTML cache policy excludes cookies, bearer tokens, Set-Cookie, private routes and non-200 responses to prevent cross-account caching.

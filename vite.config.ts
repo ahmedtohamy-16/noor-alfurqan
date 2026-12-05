@@ -31,7 +31,7 @@ const offlineWorker = VitePWA({
     runtimeCaching: [
       {
         // No cacheName: the registration wrapper warms the default Workbox runtime cache.
-        urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/(?:~oauth|auth|reset-password|forgot-password)(?:\/|$)/.test(url.pathname),
+        urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === "navigate" && (url.pathname === "/" || /^\/(?:surah\/\d+(?:\/\d+)?|mushaf(?:\/\d+)?|quran|azkar|tasbih|prayer-times|downloads|hadith|asma-ul-husna|prophet-stories|ruqyah)\/?$/.test(url.pathname)),
         handler: "NetworkFirst",
         options: { networkTimeoutSeconds: 3 },
       },

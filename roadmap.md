@@ -49,3 +49,13 @@
 - [ ] Published HTTP/cache/performance checks, Rich Results validation and Search Console submission — pending publication and verified nooralfurqan.app access
 - [ ] Optional indexed city/recitation pages and AudioObject — awaiting owner decision
 - [ ] Restore offline app-shell support removed by the standard migration; downloaded scripture/audio stores remain intact
+
+## December SEO follow-up
+- [x] Submit live sitemap to the owner's selected Domain property and inspect the three requested URLs: all unknown to Google on December 4
+- [ ] Request indexing — Google connector only reads the index; owner must use Request indexing in Search Console
+- [ ] One-week indexing report — recheck due December 11; automatic delayed chat delivery is unavailable
+- [x] Preserve existing /juz/* redirects as explicitly selected by owner
+- [x] Verify ayah 10 centering/highlight, invalid-ayah notice, chosen reciter autoplay and blocked-autoplay fallback in Chromium
+- [ ] Rich Results Test — Google requires a signed-in browser; no account impersonated
+- [x] Prepare authoritative sitemap lastmod and offline app-shell restoration without touching Firebase messaging or saved downloads
+- [ ] Publish and verify generated /sw.js, home/tab reloads offline, and actual edge cache headers — awaits publishing approval

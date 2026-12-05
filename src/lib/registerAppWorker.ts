@@ -18,7 +18,9 @@ export const registerAppWorker = async () => {
   // The worker only caches pages loaded after it took control, so add the open page and the main tabs now.
   try {
     const cache = await caches.open(`workbox-runtime-${registration.scope}`);
-    const pages = [...new Set([window.location.pathname, ...SHELL_PAGES])];
+    const current = window.location.pathname;
+    const publicCurrent = /^\/(?:surah\/\d+(?:\/\d+)?|mushaf\/\d+)$/.test(current) ? [current] : [];
+    const pages = [...new Set([...publicCurrent, ...SHELL_PAGES])];
     await Promise.allSettled(pages.map(async path => {
       if (await cache.match(path)) return;
       const response = await fetch(path, { credentials: "same-origin" });

@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { htmlCachePolicy } from "./lib/htmlCachePolicy";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -60,15 +61,13 @@ export default {
           return new Response(result.body, { status: 301, headers: result.headers });
         }
       }
-      const publicPath = /^\/(?:surah\/|mushaf(?:\/|$)|juz\/|quran(?:\/|$)|tasbih$|azkar$|hadith$|asma-ul-husna$|prophet-stories$|ruqyah$|lessons$|prayer-times$)/.test(url.pathname) || url.pathname === '/';
       if (result.headers.get('content-type')?.includes('text/html')) {
         const headers = new Headers(result.headers);
-        const cacheable = publicPath && result.status === 200 && !request.headers.has('authorization') && !request.headers.has('cookie');
-        const policy = `public, max-age=0, s-maxage=${url.pathname === '/prayer-times' ? 300 : 3600}, stale-while-revalidate=86400`;
-        // Hosting rewrites cache-control on HTML; CDN-Cache-Control carries the same edge policy.
-        if (cacheable) headers.set('cdn-cache-control', policy);
-        headers.set('cache-control', publicPath && result.status === 200 && !request.headers.has('authorization') && !request.headers.has('cookie')
-          ? `public, max-age=0, s-maxage=${url.pathname === '/prayer-times' ? 300 : 3600}, stale-while-revalidate=86400` : 'private, no-store');
+        const policy = htmlCachePolicy(request, result);
+        // Hosting rewrites Cache-Control on live HTML. Whether it honors this separate
+        // edge directive must be checked after publishing; never assume edge caching works.
+        headers.set('cdn-cache-control', policy);
+        headers.set('cache-control', policy);
         return new Response(result.body, { status: result.status, statusText: result.statusText, headers });
       }
       return result;
