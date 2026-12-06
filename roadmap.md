@@ -61,3 +61,9 @@
 - [x] Publish approved update and verify generated /sw.js, offline home/tab navigation and live sitemap lastmod on December 6; 734 URLs carry reviewed 2026-12-02 dates
 - [x] Verify live CDN-Cache-Control: public HTML s-maxage=3600 (prayer 300), stale-while-revalidate=86400; browser Cache-Control remains hosting-controlled no-cache; invalid routes return 404/private no-store and /juz/1 stays 301
 - [ ] Confirm actual edge cache reuse — CDN-Cache-Control is present, but live responses expose no cache hit/age signal proving the hosting edge honors it
+
+## December 6 reports
+- [x] Verse-of-the-day and other in-app ayah links open the verse instead of "الآية غير موجودة"
+- [x] Redesign the missing-ayah notice
+- [ ] Google indexing of /surah/18 and /surah/18/12 — live pages are indexable; Search Console reading is now unavailable (tool targets the retired noor-alfurqan.com); owner must request indexing
+- [ ] Ayah pages are absent from the sitemap and have no crawlable links — awaiting owner decision

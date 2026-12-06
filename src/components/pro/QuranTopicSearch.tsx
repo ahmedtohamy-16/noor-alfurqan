@@ -135,7 +135,7 @@ export default function QuranTopicSearch() {
           <article key={`${s.surah}:${s.ayah}`} className="rounded-lg border border-border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><h3 className="text-primary text-sm font-bold">{s.name} · الآية {arabicDigits(s.ayah)}</h3><span dir="ltr" className="text-xs text-muted-foreground arabic-digits">{arabicDigits(s.surah)}:{arabicDigits(s.ayah)}</span></div>
             <p className="font-quran text-xl leading-loose text-foreground">{s.text}</p>
-            <Button asChild variant="ghost" size="sm" className="mt-2"><Link to={`/surah/${s.surah}?ayah=${s.ayah}`}>قراءة في السياق<ArrowLeft className="w-4 h-4 mr-2" /></Link></Button>
+            <Button asChild variant="ghost" size="sm" className="mt-2"><Link to={`/surah/${s.surah}/${s.ayah}`}>قراءة في السياق<ArrowLeft className="w-4 h-4 mr-2" /></Link></Button>
           </article>
         ))}</div>}
       </div>

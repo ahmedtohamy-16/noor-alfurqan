@@ -348,8 +348,8 @@ const RuqyahPage = () => {
 
             {/* Actions */}
             <div className="flex flex-wrap justify-center gap-2 mt-4">
-              {currentItem.surahNumber && currentItem.ayahNumber && <Button asChild variant="outline"><Link to={`/surah/${currentItem.surahNumber}?ayah=${currentItem.ayahNumber}`}>قراءة الآية</Link></Button>}
-              {currentItem.surahNumber && !currentItem.ayahNumber && <Button asChild variant="outline"><Link to={`/surah/${currentItem.surahNumber}?ayah=${currentItem.ayahStart || 1}`}>قراءة الآيات</Link></Button>}
+              {currentItem.surahNumber && currentItem.ayahNumber && <Button asChild variant="outline"><Link to={`/surah/${currentItem.surahNumber}/${currentItem.ayahNumber}`}>قراءة الآية</Link></Button>}
+              {currentItem.surahNumber && !currentItem.ayahNumber && <Button asChild variant="outline"><Link to={`/surah/${currentItem.surahNumber}/${currentItem.ayahStart || 1}`}>قراءة الآيات</Link></Button>}
               <Button
                 variant="outline"
                 className="gap-2"

@@ -41,7 +41,7 @@ const LastReadCard = ({ surahName, surahNumber, ayahNumber, progress }: LastRead
           />
         </div>
 
-        <Link to={`/surah/${surahNumber}?ayah=${ayahNumber}`}>
+        <Link to={`/surah/${surahNumber}/${ayahNumber}`}>
           <Button
             variant="secondary"
             className="w-full gap-2 bg-white/20 hover:bg-white/30 border-0 text-primary-foreground"

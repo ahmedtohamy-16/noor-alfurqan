@@ -63,7 +63,7 @@ const VerseOfTheDayCard = () => {
   };
 
   const goToAyah = () => {
-    navigate(`/surah/${verse.surahNumber}?ayah=${verse.ayahNumber}`);
+    navigate(`/surah/${verse.surahNumber}/${verse.ayahNumber}`);
   };
 
   return (

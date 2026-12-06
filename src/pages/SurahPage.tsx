@@ -9,6 +9,8 @@ import { surahs } from "@/data/surahs";
 import { getAyahsBySurahAsync, type QuranAyah } from "@/data/quranAyats";
 import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
+import { unquoteParam } from "@/lib/linkSearch";
+import { showMissingAyahNotice } from "@/components/MissingAyahNotice";
 import { reciterFromLink } from "@/lib/deepLinkRules";
 import Header from "@/components/Header";
 import PageSeo from "@/components/PageSeo";
@@ -69,7 +71,7 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const highlightAyah = ayahNumber ?? searchParams.get("ayah") ?? location.hash.match(/^#ayah-(.+)$/)?.[1] ?? null;
+  const highlightAyah = ayahNumber ?? unquoteParam(searchParams.get("ayah")) ?? location.hash.match(/^#ayah-(.+)$/)?.[1] ?? null;
   const requestedReference = highlightAyah === null ? null : parseQuranReference(`${surahNumber}:${highlightAyah}`);
   const invalidRequestedAyah = highlightAyah !== null && !validQuranReference(requestedReference);
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
@@ -243,7 +245,7 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
 
   useEffect(() => {
     if (invalidRequestedAyah) {
-      toast.info("الآية غير موجودة؛ تم فتح بداية السورة", { id: "missing-ayah" });
+      showMissingAyahNotice({ requested: highlightAyah, surahName: surahInfo?.name, ayahCount: surahInfo?.numberOfAyahs });
       navigate(`/surah/${surahNumber}`, { replace: true });
     }
   }, [invalidRequestedAyah, surahNumber, navigate]);

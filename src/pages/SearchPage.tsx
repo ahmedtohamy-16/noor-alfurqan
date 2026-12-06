@@ -102,7 +102,7 @@ const SearchPage = () => {
               {/* Direct Ayah Reference */}
               {ayahRef && (
                 <div className="mb-6">
-                  <Link to={`/surah/${ayahRef.surah}?ayah=${ayahRef.ayah}`}>
+                  <Link to={`/surah/${ayahRef.surah}/${ayahRef.ayah}`}>
                     <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 hover:bg-primary/20 transition-colors">
                       <p className="text-sm text-primary mb-1">الذهاب مباشرة إلى:</p>
                       <p className="font-bold text-foreground">
@@ -175,7 +175,7 @@ const SearchPage = () => {
                     {ayahResults.slice(0, 50).map((ayah) => (
                       <div key={ayah.number} className="relative">
                       <Link
-                        to={`/surah/${ayah.surah.number}?ayah=${ayah.numberInSurah}`}
+                        to={`/surah/${ayah.surah.number}/${ayah.numberInSurah}`}
                         className="block"
                       >
                         <div className="bg-card hover:bg-surah-card-hover border border-border rounded-xl p-4 transition-all hover:shadow-md">
