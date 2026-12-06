@@ -46,4 +46,3 @@
 - Quran loaders fall back to the verified local corpus on connection failure so offline navigation needs no server.
 - Sitemap lastmod uses reviewed significant page-content changes, never build time or arbitrary file commits.
 - Shared HTML cache policy excludes cookies, bearer tokens, Set-Cookie, private routes and non-200 responses to prevent cross-account caching.
-- Ayah links use `ayahPath`; router-compat search goes through `searchFromQuery`, since the router JSON-quotes numeric strings.

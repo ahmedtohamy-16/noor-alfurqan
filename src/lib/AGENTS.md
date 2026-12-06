@@ -1,0 +1,1 @@
+- Ayah links use `ayahPath`; router-compat search goes through `searchFromQuery`, since the router JSON-quotes numeric strings.
