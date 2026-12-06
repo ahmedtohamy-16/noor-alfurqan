@@ -27,7 +27,7 @@
 - [ ] Google sign-in — blocked: enable Google provider in Supabase dashboard
 - [x] Heart (favorite) button in reader and mushaf
 - [x] Installable app + guarded offline support, Quran corpus and Arabic fonts cached
-- [ ] Published install/offline end-to-end check — blocked: new version must be published; preview intentionally refuses app-shell workers
+- [x] Published offline end-to-end check on December 6: fresh 390px Chromium context registered /sw.js, then home/Quran/tasbih/azkar/previously opened surah 18 reopened offline with 200 responses and no page errors; native home-screen installation was not tested
 - [x] Tasbih zero flash and dark header strip: saved count restored and header checked in both themes
 - [x] Verify original hadith fields and separate matn/commentary/narrator
 - [x] Finish Arabic digits in dates, prayer countdown, volume, mushaf, hadith, favorites
@@ -48,7 +48,7 @@
 - [ ] Verify autoplay fallback with real audio, city override across saved locations, and route URL updates while reading
 - [ ] Published HTTP/cache/performance checks, Rich Results validation and Search Console submission — pending publication and verified nooralfurqan.app access
 - [ ] Optional indexed city/recitation pages and AudioObject — awaiting owner decision
-- [ ] Restore offline app-shell support removed by the standard migration; downloaded scripture/audio stores remain intact
+- [x] Restore offline app-shell support removed by the standard migration; live offline navigation verified December 6, downloaded scripture/audio stores remain intact
 
 ## December SEO follow-up
 - [x] Submit live sitemap to the owner's selected Domain property and inspect the three requested URLs: all unknown to Google on December 4
@@ -58,4 +58,6 @@
 - [x] Verify ayah 10 centering/highlight, invalid-ayah notice, chosen reciter autoplay and blocked-autoplay fallback in Chromium
 - [ ] Rich Results Test — Google requires a signed-in browser; no account impersonated
 - [x] Prepare authoritative sitemap lastmod and offline app-shell restoration without touching Firebase messaging or saved downloads
-- [ ] Publish and verify generated /sw.js, home/tab reloads offline, and actual edge cache headers — awaits publishing approval
+- [x] Publish approved update and verify generated /sw.js, offline home/tab navigation and live sitemap lastmod on December 6; 734 URLs carry reviewed 2026-12-02 dates
+- [x] Verify live CDN-Cache-Control: public HTML s-maxage=3600 (prayer 300), stale-while-revalidate=86400; browser Cache-Control remains hosting-controlled no-cache; invalid routes return 404/private no-store and /juz/1 stays 301
+- [ ] Confirm actual edge cache reuse — CDN-Cache-Control is present, but live responses expose no cache hit/age signal proving the hosting edge honors it
