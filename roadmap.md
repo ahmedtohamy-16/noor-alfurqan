@@ -66,4 +66,5 @@
 - [x] Verse-of-the-day and other in-app ayah links open the verse instead of "الآية غير موجودة"
 - [x] Redesign the missing-ayah notice
 - [ ] Google indexing of /surah/18 and /surah/18/12 — live pages are indexable; Search Console reading is now unavailable (tool targets the retired noor-alfurqan.com); owner must request indexing
-- [ ] Ayah pages are absent from the sitemap and have no crawlable links — awaiting owner decision
+- [x] Owner chose to list all 6236 single-ayah pages: sitemap-ayahs.xml added to the sitemap index (not yet published)
+- [ ] Ayah pages still have no crawlable in-page links; discovery relies on the sitemap
