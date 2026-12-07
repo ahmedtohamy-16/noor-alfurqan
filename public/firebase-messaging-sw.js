@@ -108,8 +108,8 @@ messaging.onBackgroundMessage((payload) => {
 
   const notificationOptions = {
     body: notificationBody,
-    icon: "/favicon.ico",
-    badge: "/favicon.ico",
+    icon: "/icons/app-192.png",
+    badge: "/icons/app-192.png",
     dir: "rtl",
     lang: "ar",
     tag: payload.data?.tag || notificationType,

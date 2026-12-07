@@ -319,9 +319,7 @@ const AuthPage = () => {
           <div className="text-center mb-6">
             <div className="inline-flex relative">
               <div className="absolute inset-0 rounded-2xl bg-primary/30 blur-xl" />
-              <div className="relative w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg mb-4">
-                <BookOpen className="w-8 h-8 text-primary-foreground" />
-              </div>
+              <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="relative w-20 h-20 mb-4" />
             </div>
             <h1 className="text-2xl font-extrabold text-foreground">
               {isLogin ? "أهلاً بعودتك" : "أنشئ حسابك"}

@@ -16,9 +16,7 @@ const WelcomePage = () => {
         {/* Logo */}
         <div className="mb-8 relative">
           <div className="absolute inset-0 rounded-3xl bg-primary/30 blur-2xl" />
-          <div className="relative w-24 h-24 rounded-3xl bg-primary shadow-xl flex items-center justify-center animate-[scale-in_0.6s_ease-out]">
-            <BookOpen className="w-12 h-12 text-primary-foreground" strokeWidth={2.2} />
-          </div>
+          <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="relative w-28 h-28 animate-[scale-in_0.6s_ease-out]" />
         </div>
 
         {/* Greetings */}

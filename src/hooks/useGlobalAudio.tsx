@@ -410,7 +410,7 @@ export const GlobalAudioProvider: React.FC<{ children: ReactNode }> = ({ childre
         title: `سورة ${currentSurah.name} · آية ${arabicDigits(ayah?.numberInSurah ?? '')}`,
         artist: selectedReciter.nameArabic,
         album: 'نور الفرقان',
-        artwork: [{ src: '/favicon.ico', sizes: '64x64' }],
+        artwork: [{ src: '/icons/app-192.png', sizes: '64x64' }],
       });
       navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
       navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());

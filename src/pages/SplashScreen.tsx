@@ -29,12 +29,7 @@ const SplashScreen = () => {
         {/* Animated book */}
         <div className="relative">
           <div className="absolute inset-0 rounded-3xl bg-primary/20 blur-2xl animate-pulse" />
-          <div className="relative w-28 h-28 rounded-3xl bg-primary shadow-2xl flex items-center justify-center animate-[scale-in_0.8s_ease-out]">
-            <BookOpen
-              className="w-14 h-14 text-primary-foreground animate-[fade-in_1s_ease-out_0.3s_both]"
-              strokeWidth={2.2}
-            />
-          </div>
+          <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="relative w-32 h-32 animate-[scale-in_0.8s_ease-out]" />
         </div>
 
         {/* Name reveal */}

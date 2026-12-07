@@ -84,9 +84,7 @@ const Header = () => {
           ) : (
             <div className="flex items-center justify-between h-14">
               <Link to="/" className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <span className="text-primary-foreground font-quran text-base">ن</span>
-                </div>
+                <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="w-9 h-9 shrink-0" />
                 <span className="font-arabic font-bold text-base text-foreground">نور الفرقان</span>
               </Link>
               <div className="flex items-center gap-1">
@@ -101,9 +99,7 @@ const Header = () => {
         <div className="hidden md:flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
             <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-md">
-                <span className="text-primary-foreground font-quran text-lg">ن</span>
-              </div>
+              <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="w-11 h-11 shrink-0" />
               <span className="font-arabic font-bold text-xl text-foreground">نور الفرقان</span>
             </Link>
             <HeaderLocationButton />

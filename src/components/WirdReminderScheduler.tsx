@@ -20,7 +20,7 @@ const WirdReminderScheduler = () => {
       })) return;
       localStorage.setItem(KEY, localDateKey(now));
       const title = "تذكير الورد اليومي";
-      const options = { body: "حان وقت وردك من القرآن الكريم", icon: "/favicon.ico", tag: "daily-wird", data: { url: "/quran" } };
+      const options = { body: "حان وقت وردك من القرآن الكريم", icon: "/icons/app-192.png", tag: "daily-wird", data: { url: "/quran" } };
       try {
         const reg = await navigator.serviceWorker?.getRegistration();
         if (reg) await reg.showNotification(title, options);

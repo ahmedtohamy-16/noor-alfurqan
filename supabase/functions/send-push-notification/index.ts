@@ -152,8 +152,8 @@ async function sendFCMMessage(
       webpush: {
         headers: { Urgency: "high" },
         notification: {
-          icon: "/favicon.ico",
-          badge: "/favicon.ico",
+          icon: "/icons/app-192.png",
+          badge: "/icons/app-192.png",
           tag: data.tag || "general",
           vibrate: [200, 100, 200],
           requireInteraction: true,

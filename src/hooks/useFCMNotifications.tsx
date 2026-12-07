@@ -188,8 +188,8 @@ export const useFCMNotifications = () => {
       try {
         const notification = new Notification(title, {
           body,
-          icon: "/favicon.ico",
-          badge: "/favicon.ico",
+          icon: "/icons/app-192.png",
+          badge: "/icons/app-192.png",
           dir: "rtl",
           lang: "ar",
           ...options,
