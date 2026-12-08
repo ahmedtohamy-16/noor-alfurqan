@@ -18,6 +18,9 @@ import { startAyahDownload, startRangeDownload } from '@/lib/ayahDownloads';
 import { surahs } from '@/data/surahs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { arabicDigits, ayahCountLabel } from '@/lib/displayFormat';
+import { downloadMedia } from '@/lib/mediaDownloads';
+import { showAppNotice } from './AppNotice';
+import { useNavigate } from '@/lib/router-compat';
 
 interface DownloadAudioDialogProps {
   open: boolean;
@@ -42,6 +45,7 @@ export const DownloadAudioDialog = ({
   totalAyahs = 0,
   chooseSurah = false,
 }: DownloadAudioDialogProps) => {
+  const navigate = useNavigate();
   const reciters = getVerifiedReciters();
   const [selectedReciter, setSelectedReciter] = useState<Reciter | null>(reciters.find((r) => r.id === DEFAULT_RECITER_ID) ?? null);
   const [chosenSurah, setChosenSurah] = useState(surahNumber);
@@ -137,29 +141,17 @@ export const DownloadAudioDialog = ({
     try {
       if (downloadType === 'ayah' && globalAyahNumber) {
         startAyahDownload(selectedReciter, globalAyahNumber, surahName);
-        toast.success('بدأ تنزيل الآية — تابعها من صفحة التنزيلات');
+        showAppNotice({ title: 'الآية في قائمة التنزيلات', description: `سورة ${surahName} · ${selectedReciter.nameArabic}`, kind: 'download', action: { label: 'عرض التنزيلات', onClick: () => navigate('/downloads') } });
       } else if (downloadType === 'range') {
         startRangeDownload(selectedReciter, effectiveSurahNumber, rangeStart, rangeEnd, effectiveName);
-        toast.success('بدأ تجهيز المقطع — تابع حالته من التنزيلات');
+        showAppNotice({ title: 'جارٍ تجهيز المقطع', description: `سورة ${effectiveName} · الآيات ${arabicDigits(rangeStart)} – ${arabicDigits(rangeEnd)}`, kind: 'download', action: { label: 'عرض التنزيلات', onClick: () => navigate('/downloads') } });
       } else {
         // Download full surah
         const surahFormatted = surahNumber.toString().padStart(3, '0');
         const fullSurahUrl = `https://download.quranicaudio.com/quran/${getReciterPath(selectedReciter.id)}/${surahFormatted}.mp3`;
         
-        toast.info('جاري تحميل السورة...', { duration: 10000 });
-        
-        const blob = await downloadWithProgress(fullSurahUrl);
-        if (!blob) throw new Error('السورة غير متوفرة لهذا القارئ');
-        
-        const downloadUrl = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = downloadUrl;
-        a.download = `${surahName}_${selectedReciter.nameArabic}.mp3`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(downloadUrl);
-        toast.success('تم تحميل السورة بنجاح');
+        void downloadMedia({ id: `surah:${selectedReciter.id}:${surahNumber}`, name: `سورة ${surahName} · ${selectedReciter.nameArabic}`, category: 'surah', url: fullSurahUrl }).catch(() => toast.error('تعذّر تنزيل السورة؛ يمكنك إعادة المحاولة من التنزيلات'));
+        showAppNotice({ title: 'السورة في قائمة التنزيلات', description: `سورة ${surahName} · ${selectedReciter.nameArabic}`, kind: 'download', action: { label: 'عرض التنزيلات', onClick: () => navigate('/downloads') } });
       }
       
       onOpenChange(false);

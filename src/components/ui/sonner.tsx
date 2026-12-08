@@ -8,6 +8,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
+      dir="rtl"
+      position="top-center"
+      offset={80}
+      mobileOffset={{ top: 76, left: 16, right: 16 }}
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       toastOptions={{

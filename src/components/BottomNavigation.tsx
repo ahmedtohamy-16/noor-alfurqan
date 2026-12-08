@@ -4,9 +4,9 @@ import {
   Book,
   CircleDot,
   Clock,
-  Sunrise,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DhikrIcon } from "@/components/icons/IslamicIcons";
 
 const HIDDEN_ROUTES = [
   "/auth",
@@ -29,7 +29,7 @@ const BottomNavigation = () => {
 
   // Tabs differ per mode (RTL — visually right-to-left)
   const islamicTabs: Tab[] = [
-    { icon: Sunrise, label: "الأذكار", path: "/azkar" },
+    { icon: DhikrIcon, label: "الأذكار", path: "/azkar" },
     { icon: Clock, label: "الصلاة", path: "/prayer-times" },
     { icon: CircleDot, label: "السبحة", path: "/tasbih" },
     { icon: Book, label: "القرآن", path: "/quran" },

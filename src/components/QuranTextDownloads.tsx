@@ -6,7 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { surahs } from '@/data/surahs';
 import { arabicDigits, westernDigits } from '@/lib/displayFormat';
-import { downloadQuranText, listQuranTextDownloads, deleteQuranText, subscribeOfflineText, type QuranTextDownload } from '@/lib/offlineQuran';
+import { downloadCompleteQuranText, downloadQuranText, listQuranTextDownloads, deleteQuranText, subscribeOfflineText, type QuranTextDownload } from '@/lib/offlineQuran';
+import { showAppNotice } from './AppNotice';
 import { toast } from 'sonner';
 import { useReadingSettings } from '@/hooks/useReadingSettings';
 
@@ -23,12 +24,13 @@ export default function QuranTextDownloads() {
   const meta = surahs.find(s => s.number === surah);
   const save = async () => {
     setBusy(true);
-    try { await downloadQuranText(surah, mode === 'surah' ? 1 : Number(westernDigits(from)), mode === 'surah' ? meta?.numberOfAyahs || 1 : Number(westernDigits(to))); toast.success('تم حفظ النص للاستخدام دون اتصال'); }
+    try { await downloadQuranText(surah, mode === 'surah' ? 1 : Number(westernDigits(from)), mode === 'surah' ? meta?.numberOfAyahs || 1 : Number(westernDigits(to))); showAppNotice({ title: 'النص جاهز دون إنترنت', description: `حُفظ نص سورة ${meta?.name ?? ''} في تنزيلاتك.` }); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'تعذّر تحميل النص'); }
     finally { setBusy(false); }
   };
   return <section className="border-y border-border py-5 mb-6 space-y-4" aria-label="نصوص القرآن دون اتصال">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold flex items-center gap-2"><BookOpen className="w-5 h-5 text-primary" />نصوص القرآن</h2><span className="text-xs text-muted-foreground arabic-digits">{arabicDigits(Math.ceil(items.reduce((sum, i) => sum + i.size, 0) / 1024))} كيلوبايت</span></div>
+    <Button disabled={busy || items.some(i => i.id === 'complete-quran')} className="w-full h-12 gap-2" onClick={async () => { setBusy(true); try { await downloadCompleteQuranText(); showAppNotice({ title: 'القرآن الكريم جاهز دون إنترنت', description: 'تم حفظ السور الـ١١٤ والآيات الـ٦٢٣٦ على هذا الجهاز.' }); } catch (e) { toast.error(e instanceof Error ? e.message : 'تعذّر التنزيل'); } finally { setBusy(false); } }}>{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}{items.some(i => i.id === 'complete-quran') ? 'القرآن كاملًا محفوظ على الجهاز' : 'تنزيل نص القرآن كاملًا'}</Button>
     <div className="grid grid-cols-2 gap-2">
       <Select value={String(surah)} onValueChange={v => { const n = Number(v); setSurah(n); setFrom('١'); setTo(arabicDigits(surahs.find(s => s.number === n)?.numberOfAyahs || 1)); }}><SelectTrigger aria-label="السورة المراد تحميل نصها"><SelectValue /></SelectTrigger><SelectContent>{surahs.map(s => <SelectItem value={String(s.number)} key={s.number}>{s.name}</SelectItem>)}</SelectContent></Select>
       <Select value={mode} onValueChange={setMode}><SelectTrigger aria-label="نطاق تحميل النص"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="surah">السورة كاملة</SelectItem><SelectItem value="range">آية أو نطاق آيات</SelectItem></SelectContent></Select>

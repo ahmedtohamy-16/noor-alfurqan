@@ -11,6 +11,7 @@ import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { unquoteParam } from "@/lib/linkSearch";
 import { showMissingAyahNotice } from "@/components/MissingAyahNotice";
+import { shouldClearLinkHighlight } from "@/lib/verseHighlightRules";
 import { reciterFromLink } from "@/lib/deepLinkRules";
 import Header from "@/components/Header";
 import PageSeo from "@/components/PageSeo";
@@ -88,6 +89,12 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
   const [downloadAyahNumber, setDownloadAyahNumber] = useState<number | null>(null);
   const [downloadGlobalAyahNumber, setDownloadGlobalAyahNumber] = useState<number | null>(null);
   const globalAudio = useGlobalAudio();
+  const [linkHighlightCleared, setLinkHighlightCleared] = useState(false);
+  useEffect(() => { setLinkHighlightCleared(false); }, [surahNumber, highlightAyah]);
+  useEffect(() => {
+    const playingAyah = globalAudio.currentSurah?.ayahs[globalAudio.currentAyahIndex]?.numberInSurah;
+    if (requestedReference && shouldClearLinkHighlight(Number(surahNumber), requestedReference.ayah, globalAudio.currentSurah?.number, playingAyah, globalAudio.isPlaying)) setLinkHighlightCleared(true);
+  }, [surahNumber, highlightAyah, globalAudio.currentSurah?.number, globalAudio.currentAyahIndex, globalAudio.isPlaying]);
   const linkReciterId = searchParams.get("reciter");
   const autoplay = searchParams.get("autoplay") === "1";
   const linkedReciter = linkReciterId ? reciterFromLink(linkReciterId) : undefined;
@@ -539,7 +546,7 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
                       <span 
                         className={cn(
                           "rounded px-1 transition-all duration-300 cursor-pointer",
-                          isCurrentlyPlaying || (highlightAyah && parseInt(highlightAyah) === ayah.numberInSurah)
+                          isCurrentlyPlaying || (!linkHighlightCleared && highlightAyah && parseInt(highlightAyah) === ayah.numberInSurah)
                             ? "bg-primary/20 text-primary ring-2 ring-primary/30" 
                             : highlightedForTafsir === ayah.numberInSurah
                             ? "bg-amber-100 dark:bg-amber-900/30 ring-2 ring-amber-300 dark:ring-amber-700"

@@ -3,6 +3,8 @@ import { Link } from '@/lib/router-compat';
 import { CheckCircle2, Download, Loader2, Pause, Play, RotateCcw, Save, Trash2, XCircle, Clock, HardDrive, ListChecks, X } from 'lucide-react';
 import Header from '@/components/Header';
 import QuranTextDownloads from '@/components/QuranTextDownloads';
+import MediaDownloads from '@/components/MediaDownloads';
+import { useMediaDownloads } from '@/lib/mediaDownloads';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,8 +44,9 @@ const filters: { id: Filter; label: string }[] = [
 
 const DownloadsPage = () => {
   const downloads = useAyahDownloads();
+  const media = useMediaDownloads();
   const limit = useDownloadStorageLimit();
-  const used = downloads.reduce((n, d) => n + (d.status === 'completed' ? d.size || 0 : 0), 0);
+  const used = downloads.reduce((n, d) => n + (d.status === 'completed' ? d.size || 0 : 0), 0) + media.reduce((n, d) => n + (d.status === 'completed' ? d.size : 0), 0);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -140,6 +143,7 @@ const DownloadsPage = () => {
         </section>
 
         <QuranTextDownloads />
+        <MediaDownloads />
         <h2 className="font-bold mb-3">التلاوات الصوتية</h2>
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4">
           {filters.map((f) => (

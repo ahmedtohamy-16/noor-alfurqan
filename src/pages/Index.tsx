@@ -9,8 +9,14 @@ import {
   Clock,
   Compass,
   CircleDot,
-  Sparkles,
-  MoreHorizontal,
+  Download,
+  Target,
+  Heart,
+  Shield,
+  Users,
+  GraduationCap,
+  Bell,
+  BarChart3,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +24,11 @@ import Header from "@/components/Header";
 import PageSeo from "@/components/PageSeo";
 import NextPrayerHeroCard from "@/components/NextPrayerHeroCard";
 import VerseOfTheDayCard from "@/components/VerseOfTheDayCard";
+import DailyHadithCard from "@/components/DailyHadithCard";
+import DailyWirdCard from "@/components/DailyWirdCard";
+import ReadingStatsCard from "@/components/ReadingStatsCard";
+import { DhikrIcon } from "@/components/icons/IslamicIcons";
+import { ayahPath } from "@/lib/linkSearch";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
 import { useAuth } from "@/hooks/useAuth";
 import { getOrCreateGuestId } from "@/services/guestIdentityService";
@@ -65,14 +76,22 @@ const Index = () => {
 /* ===================== ISLAMIC MODE ===================== */
 const IslamicHome = ({ lastRead }: { lastRead: any }) => {
   const services = [
-    { icon: Book, title: "Quran", titleAr: "القرآن", link: "/quran", color: "bg-emerald-500/10 text-emerald-600" },
-    { icon: Clock, title: "Prayer Times", titleAr: "الصلاة", link: "/prayer-times", color: "bg-blue-500/10 text-blue-600" },
-    { icon: Sparkles, title: "Azkar", titleAr: "الأذكار", link: "/azkar", color: "bg-amber-500/10 text-amber-600" },
-    { icon: Compass, title: "Prophet Stories", titleAr: "قصص الأنبياء", link: "/prophet-stories", color: "bg-teal-500/10 text-teal-600" },
-    { icon: CircleDot, title: "Tasbeeh", titleAr: "السبحة", link: "/tasbih", color: "bg-indigo-500/10 text-indigo-600" },
-    { icon: Library, title: "Hadith", titleAr: "الأحاديث", link: "/hadith", color: "bg-rose-500/10 text-rose-600" },
-    { icon: BookOpen, title: "Asma Ul Husna", titleAr: "أسماء الله", link: "/asma-ul-husna", color: "bg-purple-500/10 text-purple-600" },
-    { icon: MoreHorizontal, title: "More", titleAr: "المزيد", link: "/settings", color: "bg-slate-500/10 text-slate-600" },
+    { icon: Book, titleAr: "القرآن", link: "/quran", color: "bg-primary/10 text-primary" },
+    { icon: Clock, titleAr: "الصلاة", link: "/prayer-times", color: "bg-secondary/10 text-secondary" },
+    { icon: DhikrIcon, titleAr: "الأذكار", link: "/azkar", color: "bg-accent/15 text-accent" },
+    { icon: CircleDot, titleAr: "السبحة", link: "/tasbih", color: "bg-primary/10 text-primary" },
+    { icon: Library, titleAr: "الأحاديث", link: "/hadith", color: "bg-secondary/10 text-secondary" },
+    { icon: Compass, titleAr: "قصص الأنبياء", link: "/prophet-stories", color: "bg-accent/15 text-accent" },
+    { icon: BookOpen, titleAr: "أسماء الله", link: "/asma-ul-husna", color: "bg-primary/10 text-primary" },
+    { icon: Download, titleAr: "التنزيلات", link: "/downloads", color: "bg-secondary/10 text-secondary" },
+    { icon: Target, titleAr: "الورد اليومي", link: "/daily-wird", color: "bg-accent/15 text-accent" },
+    { icon: Heart, titleAr: "المفضلة", link: "/favorites", color: "bg-primary/10 text-primary" },
+    { icon: Shield, titleAr: "الرقية الشرعية", link: "/ruqyah", color: "bg-secondary/10 text-secondary" },
+    { icon: Users, titleAr: "الختمات", link: "/khatmah", color: "bg-accent/15 text-accent" },
+    { icon: BookOpen, titleAr: "الحفظ", link: "/memorization", color: "bg-primary/10 text-primary" },
+    { icon: GraduationCap, titleAr: "الدروس", link: "/lessons", color: "bg-secondary/10 text-secondary" },
+    { icon: BarChart3, titleAr: "إحصائياتي", link: "/reading-stats", color: "bg-accent/15 text-accent" },
+    { icon: Bell, titleAr: "التنبيهات", link: "/notification-settings", color: "bg-primary/10 text-primary" },
   ];
 
   return (
@@ -93,7 +112,7 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
                 <p className="font-bold text-foreground text-sm">{lastRead.surah_name} • الآية {arabicDigits(lastRead.ayah_number)}</p>
               </div>
             </div>
-            <Link to={`/surah/${lastRead.surah_number}`}>
+            <Link to={ayahPath(lastRead.surah_number, lastRead.ayah_number)}>
               <Button size="sm" variant="secondary" className="gap-1">
                 متابعة
                 <ChevronLeft className="w-4 h-4" />
@@ -106,14 +125,14 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
       {/* Services Grid 4x2 */}
       <section>
         <h2 className="text-base font-bold text-foreground mb-3 text-center arabic-ui">الخدمات الإسلامية</h2>
-        <div className="grid grid-cols-4 lg:grid-cols-8 gap-3">
+        <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
           {services.map((s) => (
-            <Link key={s.title} to={s.link}>
-              <Card className="p-3 h-full hover:shadow-md transition-all group cursor-pointer hover:scale-[1.04] flex flex-col items-center justify-center text-center gap-1.5 aspect-square">
+            <Link key={s.link} to={s.link}>
+              <Card className="p-2 h-full min-h-24 hover:shadow-md transition-all group cursor-pointer flex flex-col items-center justify-center text-center gap-2">
                 <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform", s.color)}>
                   <s.icon className="w-5 h-5" />
                 </div>
-                <h3 className="font-semibold text-foreground text-[10px] leading-tight">{s.titleAr}</h3>
+                <h3 className="font-semibold text-foreground text-xs leading-5">{s.titleAr}</h3>
               </Card>
             </Link>
           ))}
@@ -122,6 +141,11 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
 
       {/* Verse of the Day */}
       <VerseOfTheDayCard />
+      <div className="grid gap-4 md:grid-cols-2">
+        <DailyWirdCard />
+        <ReadingStatsCard />
+      </div>
+      <DailyHadithCard />
     </div>
   );
 };

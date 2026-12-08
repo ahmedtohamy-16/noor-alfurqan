@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
+import { showAppNotice } from '@/components/AppNotice';
 
 // Adhan sound options
 export const adhanSounds = {
@@ -137,13 +138,7 @@ export const useAdhanAudio = () => {
         }
       }, 10000);
 
-      toast.info(`معاينة: ${sound.name}`, {
-        action: {
-          label: "إيقاف",
-          onClick: () => stopAdhan(),
-        },
-        duration: 10000,
-      });
+      showAppNotice({ title: 'معاينة صوت الأذان', description: sound.name, kind: 'audio', id: 'adhan-preview', action: { label: 'إيقاف المعاينة', onClick: stopAdhan }, duration: 10000 });
       
     } catch (error) {
       console.error("Preview error:", error);
@@ -156,7 +151,7 @@ export const useAdhanAudio = () => {
     if (!sound) return adhanSounds.makkah.url;
     
     if (isFajr && "fajrUrl" in sound) {
-      return sound.fajrUrl!;
+      return sound.fajrUrl;
     }
     return sound.url;
   }, []);

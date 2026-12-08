@@ -82,7 +82,9 @@ export const getDownloads = () => items;
 export const useAyahDownloads = () => useSyncExternalStore(subscribeDownloads, getDownloads, getDownloads);
 export const getStorageLimit = () => storageLimit;
 export const useDownloadStorageLimit = () => useSyncExternalStore(subscribeDownloads, getStorageLimit, getStorageLimit);
-export const getUsedStorage = () => items.reduce((n, d) => n + (d.status === 'completed' ? d.size || 0 : 0), 0);
+let additionalAudioUsage: () => number = () => 0;
+export const registerAdditionalAudioUsage = (read: () => number) => { additionalAudioUsage = read; };
+export const getUsedStorage = () => additionalAudioUsage() + items.reduce((n, d) => n + (d.status === 'completed' ? d.size || 0 : 0), 0);
 export const setDownloadStorageLimit = (bytes: number) => {
   if (!Number.isFinite(bytes) || bytes <= 0) throw new Error('اختر حدًا صحيحًا للتخزين');
   // Downgrades retain saved files but prevent further downloads until space is freed.
@@ -101,6 +103,8 @@ const reserve = (id: string, bytes: number) => {
   }
   reservations.set(id, bytes);
 };
+export const reserveMediaStorage = reserve;
+export const releaseMediaStorage = (id: string) => { reservations.delete(id); };
 
 const pump = () => {
   const running = items.filter((d) => d.status === 'downloading').length;

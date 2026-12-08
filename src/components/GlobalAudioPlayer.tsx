@@ -189,17 +189,9 @@ const GlobalAudioPlayer = () => {
           dir="rtl"
           className="fixed left-0 right-0 bottom-16 md:bottom-0 z-30 arabic-ui"
         >
-          <button
-            onClick={() => setExpanded(false)}
-            aria-label="طي المشغل"
-            className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground rounded-full w-8 h-8 shadow-lg flex items-center justify-center hover:bg-primary/90 transition-all"
-          >
-            <ChevronDown className="w-4 h-4" />
-          </button>
-
-          <div className="mx-auto max-w-2xl bg-card/95 backdrop-blur-xl border-t border-border shadow-2xl rounded-t-2xl overflow-hidden">
+          <div className="mx-auto max-w-2xl max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain bg-card border-t border-border shadow-2xl rounded-t-2xl">
             {/* Header: surah + close */}
-            <div className="flex items-center justify-between px-5 pt-5 pb-3">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-card border-b border-border px-4 py-3">
               <div className="min-w-0">
                 <p className="text-xs text-primary font-semibold">
                   {error ? 'تعذّر التشغيل' : isLoading ? 'جاري التحميل…' : isPlaying ? 'يُشغَّل الآن' : 'متوقف مؤقتًا'}
@@ -214,13 +206,10 @@ const GlobalAudioPlayer = () => {
                   )}
                 </p>
               </div>
-              <button
-                onClick={close}
-                aria-label="إغلاق"
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex shrink-0 gap-1">
+                <Button variant="outline" size="icon" className="h-11 w-11" onClick={() => setExpanded(false)} aria-label="طي المشغل" title="طي المشغل"><ChevronDown className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon" className="h-11 w-11" onClick={close} aria-label="إغلاق المشغل" title="إغلاق المشغل"><X className="h-5 w-5" /></Button>
+              </div>
             </div>
 
             {error && (

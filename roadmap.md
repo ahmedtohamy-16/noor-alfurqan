@@ -68,3 +68,15 @@
 - [ ] Google indexing of /surah/18 and /surah/18/12 — live pages are indexable; Search Console reading is now unavailable (tool targets the retired noor-alfurqan.com); owner must request indexing
 - [x] Owner chose to list all 6236 single-ayah pages: sitemap-ayahs.xml added to the sitemap index (not yet published)
 - [ ] Ayah pages still have no crawlable in-page links; discovery relies on the sitemap
+
+## December 7 application review
+- [x] Replace app logo with the supplied image, including installed-app icons
+- [ ] Expand home with existing sections; remove the More shortcut; use a meaningful adhkar icon
+- [ ] Refine adhan preview and download notices
+- [ ] Clear deep-link verse highlight when another verse is played; keep player close/collapse controls accessible
+- [ ] Group notification history by existing notification categories
+- [ ] Add one-action full Quran text download and show all download types in Downloads
+- [ ] Verify available tafsir sources and remove Tantawi entirely
+- [ ] Review all Asma content against the supplied Qawaid al-Muthla book
+- [ ] Diagnose mobile layout after registration — temporary-account signup test authorized by owner
+- [ ] Replace Firebase push — deferred explicitly by owner; no migration in this request

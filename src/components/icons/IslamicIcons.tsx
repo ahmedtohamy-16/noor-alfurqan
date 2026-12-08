@@ -1,5 +1,14 @@
 import { createLucideIcon, type LucideIcon } from "lucide-react";
 
+/** Raised hands: the shared adhkar entry icon, distinct from prayer times and tasbih. */
+export const DhikrIcon: LucideIcon = createLucideIcon("Dhikr", [
+  ["path", { d: "M4 21V11a1.5 1.5 0 0 1 3 0v4", key: "left" }],
+  ["path", { d: "M7 15l2-2a1.4 1.4 0 0 1 2 2l-2 3v3", key: "left-palm" }],
+  ["path", { d: "M20 21V11a1.5 1.5 0 0 0-3 0v4", key: "right" }],
+  ["path", { d: "M17 15l-2-2a1.4 1.4 0 0 0-2 2l2 3v3", key: "right-palm" }],
+  ["path", { d: "M12 2v3M7 4l2 2M17 4l-2 2", key: "light" }],
+]);
+
 /** Custom icons drawn on Lucide's 24px grid so they match stroke weight and follow currentColor. */
 export const MosqueIcon: LucideIcon = createLucideIcon("Mosque", [
   ["path", { d: "M12 3c-3 2-5 4-5 7h10c0-3-2-5-5-7z", key: "dome" }],
