@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link } from "@/lib/router-compat";
-import { ArrowRight, Search, Heart, Share2, FileDown, Loader2 } from "lucide-react";
+import { ArrowRight, Search, Heart, Share2, FileDown, Loader2, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Header from "@/components/Header";
+import { normalizeArabic } from "@/lib/arabicNormalize";
 import { asmaUlHusna, AsmaName } from "@/data/asmaUlHusna";
 import { cn } from "@/lib/utils";
 import { useAsmaFavorites } from "@/hooks/useAsmaFavorites";
@@ -31,14 +32,14 @@ const AsmaUlHusnaPage = () => {
 
   const filtered = useMemo(() => {
     let list = asmaUlHusna;
-    if (showFavOnly) list = list.filter((n) => isFavorite(n.number));
+    if (showFavOnly) list = list.filter((n) => isFavorite(n.favoriteId ?? n.number));
     if (search.trim()) {
-      const q = search.trim();
+      const q = normalizeArabic(search);
       list = list.filter(
         (n) =>
-          n.name.includes(q) ||
+          normalizeArabic(n.name).includes(q) ||
           n.transliteration.toLowerCase().includes(q.toLowerCase()) ||
-          n.meaning.includes(q),
+          normalizeArabic(n.meaning).includes(q),
       );
     }
     return list;
@@ -76,16 +77,13 @@ const AsmaUlHusnaPage = () => {
           </div>
         </div>
 
-        {/* Hero */}
-        <Card className="relative overflow-hidden p-6 mb-6 bg-gradient-to-br from-primary/15 via-primary/5 to-accent/10 border-primary/20 text-center">
-          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary))_0,transparent_60%)]" />
-          <div className="relative">
-            <div className="text-5xl md:text-6xl font-quran text-primary mb-2">
-              ٩٩
-            </div>
-            <p className="text-foreground/80">اسماً من أسماء الله الحسنى</p>
-          </div>
-        </Card>
+        <section className="border-y border-border py-5 mb-6 space-y-3" dir="rtl">
+          <h2 className="text-lg font-bold text-primary">أسماء الله توقيفية</h2>
+          <p className="text-sm leading-7 text-muted-foreground">لا نثبت لله اسمًا إلا بما ورد في القرآن أو السنة. هذه قائمة الأسماء التي جمعها الشيخ محمد بن صالح العثيمين في «القواعد المثلى»، وليست حصرًا لجميع أسماء الله.</p>
+          <div className="flex flex-wrap gap-3 text-sm"><span>٨١ اسمًا من القرآن</span><span>١٨ اسمًا من السنة</span></div>
+          <a className="inline-flex items-center gap-2 text-sm text-primary underline underline-offset-4" href="https://download.ilmussalaf.com/Books/Qawaidul-Muthla.pdf#page=19" target="_blank" rel="noopener noreferrer"><BookOpen className="h-4 w-4" />القواعد المثلى — قائمة الأسماء، ص ١٩</a>
+          <p className="text-xs leading-6 text-muted-foreground">المعاني أدناه شرح مختصر، وليست اقتباسًا حرفيًا من الكتاب. وإحصاء الأسماء لا يقتصر على عدّها، بل يشمل فهمها والتعبد لله بها.</p>
+        </section>
 
         {/* Toolbar */}
         <div className="flex flex-col gap-3 mb-5">
@@ -129,11 +127,10 @@ const AsmaUlHusnaPage = () => {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {filtered.map((n) => {
-              const fav = isFavorite(n.number);
+              const fav = isFavorite(n.favoriteId ?? n.number);
               return (
-                <button
+                <div
                   key={n.number}
-                  onClick={() => setSelected(n)}
                   className={cn(
                     "relative p-4 rounded-2xl text-center transition-all active:scale-95",
                     "bg-gradient-to-br from-card to-muted/40",
@@ -146,19 +143,17 @@ const AsmaUlHusnaPage = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); toggle(n.number); }}
+                    onClick={(e) => { e.stopPropagation(); toggle(n.favoriteId ?? n.number); }}
                     className="absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
                     aria-label="مفضلة"
                   >
                     <Heart className={cn("w-4 h-4", fav ? "fill-rose-500 text-rose-500" : "text-muted-foreground")} />
                   </button>
-                  <div className="text-2xl font-quran text-primary mt-3">
-                    {n.name}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {n.transliteration}
-                  </div>
-                </button>
+                  <Button variant="ghost" className="w-full h-auto min-h-20 whitespace-normal flex flex-col gap-2 mt-3" onClick={() => setSelected(n)} aria-label={`معنى ${n.name}`}>
+                    <span className="text-2xl font-quran text-primary">{n.name}</span>
+                    <span className="text-xs text-muted-foreground">{n.source === 'quran' ? 'من القرآن' : 'من السنة'}</span>
+                  </Button>
+                </div>
               );
             })}
           </div>
@@ -166,7 +161,7 @@ const AsmaUlHusnaPage = () => {
 
         {/* Details Dialog */}
         <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-          <DialogContent className="arabic-ui w-[calc(100%-2rem)] max-w-md rounded-3xl sm:rounded-3xl">
+          <DialogContent className="arabic-ui w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto rounded-xl">
             {selected && (
               <>
                 <DialogHeader>
@@ -193,12 +188,12 @@ const AsmaUlHusnaPage = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-2 mt-4">
                   <Button
-                    variant={isFavorite(selected.number) ? "default" : "outline"}
+                    variant={isFavorite(selected.favoriteId ?? selected.number) ? "default" : "outline"}
                     className="gap-2"
-                    onClick={() => toggle(selected.number)}
+                    onClick={() => toggle(selected.favoriteId ?? selected.number)}
                   >
-                    <Heart className={cn("w-4 h-4", isFavorite(selected.number) && "fill-current")} />
-                    {isFavorite(selected.number) ? "في المفضلة" : "أضف للمفضلة"}
+                    <Heart className={cn("w-4 h-4", isFavorite(selected.favoriteId ?? selected.number) && "fill-current")} />
+                    {isFavorite(selected.favoriteId ?? selected.number) ? "في المفضلة" : "أضف للمفضلة"}
                   </Button>
                   <Button
                     variant="outline"

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Link } from "@/lib/router-compat";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { AzkarHome, AzkarReader } from "@/components/azkar/AzkarViews";
 import { ArrowRight, ChevronLeft, Check, Play, Pause, Volume2, VolumeX, Search, Download, Bell, BellOff, X, Share2, Shield, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,9 @@ import Header from "@/components/Header";
 import adhkarData from "@/data/adhkar.json";
 import { separateDailyAzkar } from "@/lib/dailyAzkar";
 import { toast } from "sonner";
-import { useDownloadManager } from "@/components/DownloadManager";
+import { showAppNotice } from "@/components/AppNotice";
+import { downloadMedia, mediaBlob } from "@/lib/mediaDownloads";
+import { arabicDigits } from "@/lib/displayFormat";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useSyncedState } from "@/hooks/useSyncedState";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -42,6 +44,7 @@ interface UserProgress {
 }
 
 const AzkarPage = () => {
+  const navigate = useNavigate();
   const [categories] = useState<AzkarCategory[]>(() => separateDailyAzkar(adhkarData));
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<AzkarCategory | null>(null);
@@ -53,7 +56,6 @@ const AzkarPage = () => {
   const [isCategoryAudioPlaying, setIsCategoryAudioPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const categoryAudioRef = useRef<HTMLAudioElement | null>(null);
-  const { addTask, updateTask } = useDownloadManager();
   const { permission, requestPermission, sendNotification, isEnabled: notificationsEnabled } = useNotifications();
   const morningReminderEnabled = reminderSettings.azkar_morning_enabled;
   const eveningReminderEnabled = reminderSettings.azkar_evening_enabled;
@@ -136,109 +138,20 @@ const AzkarPage = () => {
 
   const downloadCategoryAudio = async (category: AzkarCategory, e: React.MouseEvent) => {
     e.stopPropagation();
-    
-    const taskId = addTask({
-      name: `تحميل ${category.category}`,
-      type: "reciter",
-    });
-
+    if (!category.audio) return;
+    showAppNotice({ title: "جارٍ تنزيل التسجيل", description: category.category, kind: "download", action: { label: "عرض التنزيلات", onClick: () => navigate("/downloads") } });
     try {
-      updateTask(taskId, { status: "downloading", progress: 10 });
-      
-      const audioUrl = `${AUDIO_BASE_URL}${category.audio}`;
-      const response = await fetch(audioUrl);
-      
-      if (!response.ok) throw new Error("فشل التحميل");
-      
-      updateTask(taskId, { progress: 50 });
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${category.filename || category.category}.mp3`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
-
-      // Save to IndexedDB for offline use
-      try {
-        const db = await openAzkarDB();
-        const tx = db.transaction("audio", "readwrite");
-        const store = tx.objectStore("audio");
-        await store.put({ id: category.id, blob, name: category.category });
-      } catch (dbError) {
-        console.log("IndexedDB not available, file downloaded only");
-      }
-
-      updateTask(taskId, { status: "completed", progress: 100 });
-      toast.success("تم التحميل بنجاح");
-    } catch (error) {
-      updateTask(taskId, { status: "error", error: "فشل التحميل" });
-      toast.error("حدث خطأ في التحميل");
-    }
+      await downloadMedia({ id: `azkar:${category.id}`, name: category.category, category: 'azkar', url: `${AUDIO_BASE_URL}${category.audio}` });
+      showAppNotice({ title: "التسجيل جاهز دون إنترنت", description: category.category, action: { label: "عرض التنزيلات", onClick: () => navigate("/downloads") } });
+    } catch { toast.error("تعذّر التنزيل؛ أعد المحاولة من التنزيلات"); }
   };
 
   const downloadAllAzkar = async () => {
-    const taskId = addTask({
-      name: "تحميل جميع الأذكار",
-      type: "reciter",
-    });
-
-    try {
-      updateTask(taskId, { status: "downloading", progress: 0 });
-      
-      let completed = 0;
-      const downloadable = categories.filter(category => category.audio);
-      const total = downloadable.length;
-
-      for (const category of downloadable) {
-        try {
-          const audioUrl = `${AUDIO_BASE_URL}${category.audio}`;
-          const response = await fetch(audioUrl);
-          if (response.ok) {
-            const blob = await response.blob();
-            
-            // Save to IndexedDB
-            try {
-              const db = await openAzkarDB();
-              const tx = db.transaction("audio", "readwrite");
-              const store = tx.objectStore("audio");
-              await store.put({ id: category.id, blob, name: category.category });
-            } catch (dbError) {
-              console.log("IndexedDB error for category", category.id);
-            }
-          }
-        } catch (err) {
-          console.error("Error downloading category", category.id);
-        }
-        
-        completed++;
-        updateTask(taskId, { progress: (completed / total) * 100 });
-      }
-
-      updateTask(taskId, { status: "completed", progress: 100 });
-      toast.success("تم تحميل تسجيلات الأذكار المتاحة للاستخدام بدون إنترنت");
-    } catch (error) {
-      updateTask(taskId, { status: "error", error: "فشل التحميل" });
-      toast.error("حدث خطأ في التحميل");
-    }
-  };
-
-  // IndexedDB helper
-  const openAzkarDB = (): Promise<IDBDatabase> => {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open("azkar-offline", 1);
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
-        if (!db.objectStoreNames.contains("audio")) {
-          db.createObjectStore("audio", { keyPath: "id" });
-        }
-      };
-    });
+    const downloadable = categories.filter(category => category.audio);
+    showAppNotice({ title: "بدأ تنزيل تسجيلات الأذكار", description: "كل تسجيل سيظهر بحالته في صفحة التنزيلات.", kind: "download", action: { label: "عرض التنزيلات", onClick: () => navigate("/downloads") } });
+    const results = await Promise.allSettled(downloadable.map(category => downloadMedia({ id: `azkar:${category.id}`, name: category.category, category: 'azkar', url: `${AUDIO_BASE_URL}${category.audio}` })));
+    const failed = results.filter(r => r.status === 'rejected').length;
+    showAppNotice({ title: failed ? "اكتمل التنزيل جزئيًا" : "تسجيلات الأذكار جاهزة", description: failed ? `تعذّر تنزيل ${arabicDigits(failed)} تسجيلات؛ يمكنك إعادة المحاولة من التنزيلات.` : "حُفظت التسجيلات المتاحة للاستماع دون إنترنت.", action: { label: "عرض التنزيلات", onClick: () => navigate("/downloads") } });
   };
 
   // Cleanup audio on unmount
@@ -312,7 +225,7 @@ const AzkarPage = () => {
     }
   };
 
-  const playCategoryAudio = (category: AzkarCategory) => {
+  const playCategoryAudio = async (category: AzkarCategory) => {
     // Stop dhikr audio if playing
     if (audioRef.current) {
       audioRef.current.pause();
@@ -324,7 +237,10 @@ const AzkarPage = () => {
     }
 
     const audioUrl = `${AUDIO_BASE_URL}${category.audio}`;
-    categoryAudioRef.current = new Audio(audioUrl);
+    const saved = await mediaBlob(`azkar:${category.id}`).catch(() => undefined);
+    const objectUrl = saved ? URL.createObjectURL(saved) : null;
+    categoryAudioRef.current = new Audio(objectUrl ?? audioUrl);
+    if (objectUrl) categoryAudioRef.current.addEventListener("ended", () => URL.revokeObjectURL(objectUrl), { once: true });
     
     categoryAudioRef.current.onplay = () => setIsCategoryAudioPlaying(true);
     categoryAudioRef.current.onended = () => setIsCategoryAudioPlaying(false);

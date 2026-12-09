@@ -79,4 +79,4 @@
 - [ ] Verify available tafsir sources and remove Tantawi entirely
 - [ ] Review all Asma content against the supplied Qawaid al-Muthla book
 - [ ] Diagnose mobile layout after registration — temporary-account signup test authorized by owner
-- [ ] Replace Firebase push — deferred explicitly by owner; no migration in this request
+- [ ] Replace Firebase push — owner requests Node.js service; hosting and push credentials needed for live delivery
