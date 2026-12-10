@@ -46,4 +46,3 @@
 - Quran loaders fall back to the verified local corpus on connection failure so offline navigation needs no server.
 - Sitemap lastmod uses reviewed significant page-content changes, never build time or arbitrary file commits.
 - Shared HTML cache policy excludes cookies, bearer tokens, Set-Cookie, private routes and non-200 responses to prevent cross-account caching.
-- Asma evidence stores only ayah references and hadith wording; verse text comes from the runtime corpus, never retyped.

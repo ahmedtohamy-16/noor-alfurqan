@@ -1,0 +1,1 @@
+- Asma evidence stores only ayah references and hadith wording; verse text comes from the runtime corpus, never retyped.
