@@ -83,4 +83,4 @@
 
 ## December 10 requests
 - [x] Asma page: collapse intro behind "عرض المزيد"; name dialog shows meaning plus verses (each opens in the mushaf) or hadith
-- [x] Home: show 8 sections with "عرض المزيد/عرض أقل"; hide empty default wird/stats cards — owner to confirm which items he meant by "افتراضية"
+- [x] Home: show 8 sections with "عرض المزيد/عرض أقل"; hide empty default wird/stats cards — owner confirmed
