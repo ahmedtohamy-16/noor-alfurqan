@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link } from "@/lib/router-compat";
-import { ArrowRight, Search, Heart, Share2, FileDown, Loader2, BookOpen } from "lucide-react";
+import { ArrowRight, Search, Heart, Share2, FileDown, Loader2, BookOpen, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -15,6 +15,7 @@ import { normalizeArabic } from "@/lib/arabicNormalize";
 import { asmaUlHusna, AsmaName } from "@/data/asmaUlHusna";
 import { cn } from "@/lib/utils";
 import { useAsmaFavorites } from "@/hooks/useAsmaFavorites";
+import AsmaEvidence from "@/components/AsmaEvidence";
 import AsmaShareDialog from "@/components/AsmaShareDialog";
 import { exportAsmaListPdf } from "@/utils/asmaPdf";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ const AsmaUlHusnaPage = () => {
   const [selected, setSelected] = useState<AsmaName | null>(null);
   const [shareName, setShareName] = useState<AsmaName | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const { isFavorite, toggle, count } = useAsmaFavorites();
 
   const filtered = useMemo(() => {
@@ -77,12 +79,19 @@ const AsmaUlHusnaPage = () => {
           </div>
         </div>
 
-        <section className="border-y border-border py-5 mb-6 space-y-3" dir="rtl">
-          <h2 className="text-lg font-bold text-primary">أسماء الله توقيفية</h2>
-          <p className="text-sm leading-7 text-muted-foreground">لا نثبت لله اسمًا إلا بما ورد في القرآن أو السنة. هذه قائمة الأسماء التي جمعها الشيخ محمد بن صالح العثيمين في «القواعد المثلى»، وليست حصرًا لجميع أسماء الله.</p>
-          <div className="flex flex-wrap gap-3 text-sm"><span>٨١ اسمًا من القرآن</span><span>١٨ اسمًا من السنة</span></div>
-          <a className="inline-flex items-center gap-2 text-sm text-primary underline underline-offset-4" href="https://download.ilmussalaf.com/Books/Qawaidul-Muthla.pdf#page=19" target="_blank" rel="noopener noreferrer"><BookOpen className="h-4 w-4" />القواعد المثلى — قائمة الأسماء، ص ١٩</a>
-          <p className="text-xs leading-6 text-muted-foreground">المعاني أدناه شرح مختصر، وليست اقتباسًا حرفيًا من الكتاب. وإحصاء الأسماء لا يقتصر على عدّها، بل يشمل فهمها والتعبد لله بها.</p>
+        <section className="border-y border-border py-4 mb-6" dir="rtl">
+          <p className="text-sm leading-7 text-muted-foreground">أسماء الله توقيفية: ٨١ اسمًا من القرآن و١٨ من السنة. اضغط على أي اسم لمعرفة معناه ودليله.</p>
+          {showAbout && (
+            <div id="asma-about" className="mt-3 space-y-3">
+              <p className="text-sm leading-7 text-muted-foreground">لا نثبت لله اسمًا إلا بما ورد في القرآن أو السنة. هذه قائمة الأسماء التي جمعها الشيخ محمد بن صالح العثيمين في «القواعد المثلى»، وليست حصرًا لجميع أسماء الله.</p>
+              <p className="text-sm leading-7 text-muted-foreground">المعاني شرح مختصر، وليست اقتباسًا حرفيًا من الكتاب. وإحصاء الأسماء لا يقتصر على عدّها، بل يشمل فهمها والتعبد لله بها.</p>
+              <a className="inline-flex items-center gap-2 text-sm text-primary underline underline-offset-4" href="https://download.ilmussalaf.com/Books/Qawaidul-Muthla.pdf#page=19" target="_blank" rel="noopener noreferrer"><BookOpen className="h-4 w-4" />القواعد المثلى — قائمة الأسماء، ص ١٩</a>
+            </div>
+          )}
+          <Button variant="link" size="sm" className="mt-1 h-auto gap-1 p-0" aria-expanded={showAbout} aria-controls="asma-about" onClick={() => setShowAbout((v) => !v)}>
+            {showAbout ? "عرض أقل" : "عرض المزيد"}
+            <ChevronDown className={cn("h-4 w-4 transition-transform", showAbout && "rotate-180")} />
+          </Button>
         </section>
 
         {/* Toolbar */}
@@ -186,6 +195,7 @@ const AsmaUlHusnaPage = () => {
                     {selected.meaning}
                   </p>
                 </div>
+                <AsmaEvidence name={selected.name} />
                 <div className="grid grid-cols-2 gap-2 mt-4">
                   <Button
                     variant={isFavorite(selected.favoriteId ?? selected.number) ? "default" : "outline"}

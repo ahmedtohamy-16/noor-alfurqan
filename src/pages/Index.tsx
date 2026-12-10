@@ -1,9 +1,10 @@
 import { arabicDigits } from "@/lib/displayFormat";
 import { Link, useNavigate } from "@/lib/router-compat";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Book,
   ChevronLeft,
+  ChevronDown,
   BookOpen,
   Library,
   Clock,
@@ -73,6 +74,8 @@ const Index = () => {
 };
 
 
+const HOME_SERVICES_COLLAPSED = 8;
+
 /* ===================== ISLAMIC MODE ===================== */
 const IslamicHome = ({ lastRead }: { lastRead: any }) => {
   const services = [
@@ -93,6 +96,9 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
     { icon: BarChart3, titleAr: "إحصائياتي", link: "/reading-stats", color: "bg-accent/15 text-accent" },
     { icon: Bell, titleAr: "التنبيهات", link: "/notification-settings", color: "bg-primary/10 text-primary" },
   ];
+
+  const [showAll, setShowAll] = useState(false);
+  const visibleServices = showAll ? services : services.slice(0, HOME_SERVICES_COLLAPSED);
 
   return (
     <div className="space-y-5 animate-[fade-in_0.3s_ease-out]">
@@ -126,7 +132,7 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
       <section>
         <h2 className="text-base font-bold text-foreground mb-3 text-center arabic-ui">الخدمات الإسلامية</h2>
         <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
-          {services.map((s) => (
+          {visibleServices.map((s) => (
             <Link key={s.link} to={s.link}>
               <Card className="p-2 h-full min-h-24 hover:shadow-md transition-all group cursor-pointer flex flex-col items-center justify-center text-center gap-2">
                 <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform", s.color)}>
@@ -137,13 +143,19 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
             </Link>
           ))}
         </div>
+        <div className="mt-3 flex justify-center">
+          <Button variant="outline" size="sm" className="gap-1 rounded-full" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? "عرض أقل" : "عرض المزيد"}
+            <ChevronDown className={cn("h-4 w-4 transition-transform", showAll && "rotate-180")} />
+          </Button>
+        </div>
       </section>
 
       {/* Verse of the Day */}
       <VerseOfTheDayCard />
-      <div className="grid gap-4 md:grid-cols-2">
-        <DailyWirdCard />
-        <ReadingStatsCard />
+      <div className="grid gap-4 md:grid-cols-2 empty:hidden">
+        <DailyWirdCard hideWhenEmpty />
+        <ReadingStatsCard hideWhenEmpty />
       </div>
       <DailyHadithCard />
     </div>

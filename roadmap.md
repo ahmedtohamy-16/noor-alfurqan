@@ -71,12 +71,16 @@
 
 ## December 7 application review
 - [x] Replace app logo with the supplied image, including installed-app icons
-- [ ] Expand home with existing sections; remove the More shortcut; use a meaningful adhkar icon
+- [x] Expand home with existing sections; remove the More shortcut; use a meaningful adhkar icon
 - [ ] Refine adhan preview and download notices
 - [ ] Clear deep-link verse highlight when another verse is played; keep player close/collapse controls accessible
 - [ ] Group notification history by existing notification categories
 - [ ] Add one-action full Quran text download and show all download types in Downloads
 - [ ] Verify available tafsir sources and remove Tantawi entirely
-- [ ] Review all Asma content against the supplied Qawaid al-Muthla book
+- [ ] Review all Asma content against the supplied Qawaid al-Muthla book — list done; evidence added Dec 10, owner review of hadith sources pending
 - [ ] Diagnose mobile layout after registration — temporary-account signup test authorized by owner
 - [ ] Replace Firebase push — owner requests Node.js service; hosting and push credentials needed for live delivery
+
+## December 10 requests
+- [x] Asma page: collapse intro behind "عرض المزيد"; name dialog shows meaning plus verses (each opens in the mushaf) or hadith
+- [x] Home: show 8 sections with "عرض المزيد/عرض أقل"; hide empty default wird/stats cards — owner to confirm which items he meant by "افتراضية"

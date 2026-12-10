@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { useDailyWird } from "@/hooks/useDailyWird";
 
-const DailyWirdCard = () => {
+const DailyWirdCard = ({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) => {
   const { wird, createOrUpdateWird } = useDailyWird();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [targetPages, setTargetPages] = useState(wird?.target_pages || 2);
@@ -36,6 +36,8 @@ const DailyWirdCard = () => {
     const arabicNumbers = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
     return num.toString().split("").map((digit) => arabicNumbers[parseInt(digit)]).join("");
   };
+
+  if (hideWhenEmpty && !wird) return null;
 
   return (
     <>

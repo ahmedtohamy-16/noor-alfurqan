@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { useReadingStats } from "@/hooks/useReadingStats";
 import { arabicDigits } from "@/lib/displayFormat";
 
-const ReadingStatsCard = () => {
+const ReadingStatsCard = ({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) => {
   const { stats, isLoading } = useReadingStats();
 
   const formatTime = (minutes: number) => {
@@ -21,6 +21,9 @@ const ReadingStatsCard = () => {
       .map((digit) => arabicNumbers[parseInt(digit)] || digit)
       .join("");
   };
+
+  const isEmpty = !stats.pagesRead && !stats.totalReadingTime && !stats.streakDays && !stats.todayPagesRead;
+  if (hideWhenEmpty && (isLoading || isEmpty)) return null;
 
   if (isLoading) {
     return (
