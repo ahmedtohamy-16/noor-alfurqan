@@ -14,6 +14,208 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_announcements: {
+        Row: {
+          active: boolean
+          body: string
+          created_at: string
+          id: string
+          link: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          body: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      admin_broadcasts: {
+        Row: {
+          audience: string
+          body: string
+          country_code: string | null
+          created_at: string
+          id: string
+          link: string | null
+          recipient_count: number
+          sender_id: string
+          target_user: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          body: string
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          recipient_count?: number
+          sender_id: string
+          target_user?: string | null
+          title: string
+        }
+        Update: {
+          audience?: string
+          body?: string
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          recipient_count?: number
+          sender_id?: string
+          target_user?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_broadcasts_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_broadcasts_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+        }
+        Relationships: []
+      }
+      broadcast_recipients: {
+        Row: {
+          broadcast_id: string
+          created_at: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          broadcast_id: string
+          created_at?: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          broadcast_id?: string
+          created_at?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broadcast_recipients_broadcast_id_fkey"
+            columns: ["broadcast_id"]
+            isOneToOne: false
+            referencedRelation: "admin_broadcasts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "broadcast_recipients_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "broadcast_recipients_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      page_analytics: {
+        Row: {
+          day: string
+          page_path: string
+          page_title: string
+          views_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          page_path: string
+          page_title: string
+          views_count?: number
+        }
+        Update: {
+          day?: string
+          page_path?: string
+          page_title?: string
+          views_count?: number
+        }
+        Relationships: []
+      }
+      page_visit_limits: {
+        Row: {
+          day: string
+          hits: number
+          last_at: string
+          page_path: string
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          hits?: number
+          last_at?: string
+          page_path: string
+          session_id: string
+        }
+        Update: {
+          day?: string
+          hits?: number
+          last_at?: string
+          page_path?: string
+          session_id?: string
+        }
+        Relationships: []
+      }
       pro_entitlements: {
         Row: {
           created_at: string
@@ -45,6 +247,9 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          block_reason: string | null
+          blocked_until: string | null
+          country_code: string | null
           created_at: string
           display_name: string | null
           email: string | null
@@ -56,6 +261,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          block_reason?: string | null
+          blocked_until?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -66,6 +274,9 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          block_reason?: string | null
+          blocked_until?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -75,6 +286,58 @@ export type Database = {
           username?: string
         }
         Relationships: []
+      }
+      support_tickets: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          staff_seen_at: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string
+          user_seen_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          staff_seen_at?: string
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+          user_seen_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          staff_seen_at?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+          user_seen_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tasbih_sessions: {
         Row: {
@@ -103,6 +366,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      ticket_messages: {
+        Row: {
+          attachment_path: string | null
+          body: string
+          created_at: string
+          id: string
+          is_staff: boolean
+          sender_id: string
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_path?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          is_staff: boolean
+          sender_id: string
+          ticket_id: string
+        }
+        Update: {
+          attachment_path?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          is_staff?: boolean
+          sender_id?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -192,7 +508,24 @@ export type Database = {
       }
     }
     Functions: {
+      account_blocked: { Args: { uid: string }; Returns: boolean }
       check_username_available: { Args: { name: string }; Returns: boolean }
+      console_action: {
+        Args: { action: string; payload?: Json }
+        Returns: Json
+      }
+      console_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      console_overview: { Args: { days?: number }; Returns: Json }
+      console_users: {
+        Args: {
+          page_number?: number
+          q?: string
+          role_filter?: string
+          sort_order?: string
+          state_filter?: string
+        }
+        Returns: Json
+      }
       get_email_by_username: { Args: { name: string }; Returns: string }
       has_role: {
         Args: {
@@ -204,7 +537,19 @@ export type Database = {
       is_reserved_username: { Args: { name: string }; Returns: boolean }
       merge_user_json: { Args: { base: Json; patch: Json }; Returns: Json }
       read_account_state: { Args: { expected_owner: string }; Returns: Json }
+      read_broadcast: { Args: { bid: string }; Returns: undefined }
       read_user_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      record_public_view: {
+        Args: { page_path: string; page_title: string; session_id: string }
+        Returns: undefined
+      }
+      set_account_country: { Args: { code: string }; Returns: undefined }
+      support_action: {
+        Args: { action: string; payload?: Json }
+        Returns: Json
+      }
+      support_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      support_unread: { Args: Record<PropertyKey, never>; Returns: number }
       sync_account_state: {
         Args: { changes: Json; expected_owner: string }
         Returns: undefined
@@ -212,7 +557,7 @@ export type Database = {
       sync_user_state: { Args: { changes: Json }; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "support_agent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -340,7 +685,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "support_agent"],
     },
   },
 } as const

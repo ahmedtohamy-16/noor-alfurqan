@@ -84,3 +84,11 @@
 ## December 10 requests
 - [x] Asma page: collapse intro behind "عرض المزيد"; name dialog shows meaning plus verses (each opens in the mushaf) or hadith
 - [x] Home: show 8 sections with "عرض المزيد/عرض أقل"; hide empty default wird/stats cards — owner confirmed
+
+## Admin command center
+- [ ] Supabase support, broadcasts, analytics, audit and protected administrative RPCs
+- [ ] Admin dashboard: overview, users, timed bans, roles, support, targeting, banners and audit
+- [ ] User support chat, private attachments, unread badges and targeted in-app inbox
+- [ ] Lightweight public-page views and country preferences
+- [ ] Verify permission/ban rules and browser flows; no existing/admin account impersonation
+- [ ] Reproduce and fix mobile desktop-width switch after successful sign-in; authorized temporary test accounts only

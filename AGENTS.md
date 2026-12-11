@@ -46,3 +46,7 @@
 - Quran loaders fall back to the verified local corpus on connection failure so offline navigation needs no server.
 - Sitemap lastmod uses reviewed significant page-content changes, never build time or arbitrary file commits.
 - Shared HTML cache policy excludes cookies, bearer tokens, Set-Cookie, private routes and non-200 responses to prevent cross-account caching.
+- Administrative changes run through audited Supabase RPCs as the authenticated caller; never grant roles, bans or support access from client claims, and protect the last administrator transactionally.
+- Support attachments are private ticket-scoped Storage objects; only ticket participants and verified support staff read them.
+- Public page analytics aggregate path/day only, exclude search/private paths, and never imply a page open is Quran reading.
+- Targeted in-app broadcasts snapshot eligible recipients at send time; country targeting uses the account's explicitly saved country, not device prayer location.
