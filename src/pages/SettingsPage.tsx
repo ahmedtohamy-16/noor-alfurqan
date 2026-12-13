@@ -13,6 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import CountryPreference from "@/components/admin/CountryPreference";
+import { SupportUnreadBadge } from "@/components/admin/AppAdministration";
 import Header from "@/components/Header";
 import ReciterSelector from "@/components/ReciterSelector";
 import { useTheme } from "@/hooks/useTheme";
@@ -41,7 +43,7 @@ const fontOptions = [
 
 const SettingsPage = () => {
   const { theme: savedTheme, setTheme } = useTheme();
-  const { user, signOut, isAdmin } = useAuth();
+  const { user, signOut, isAdmin, isSupportAgent } = useAuth();
   const { settings: savedSettings, updateSettings: persistSettings, isLoading } = useUserSettings();
   const { settings: savedReading, updateSettings: persistReading } = useReadingSettings();
   const { selectedReciter, setReciter } = useGlobalAudio();
@@ -116,6 +118,9 @@ const SettingsPage = () => {
         </div>
 
         <div className="max-w-2xl mx-auto space-y-8">
+
+          <Button asChild variant="outline" className="w-full justify-between h-12"><Link to="/support">تواصل مع الدعم الفني <SupportUnreadBadge /></Link></Button>
+          <CountryPreference />
 
           {/* ====== Pro CTA ====== */}
           <Link to="/pro" className="block group">
@@ -378,7 +383,7 @@ const SettingsPage = () => {
               )}
 
               {/* Admin Panel Link */}
-              {isAdmin && (
+              {(isAdmin || isSupportAgent) && (
                 <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer border-primary/20 bg-primary/5">
                   <Link to="/admin" className="flex items-center justify-between">
                     <div className="flex items-center gap-3">

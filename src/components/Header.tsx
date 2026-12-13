@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@/lib/router-compat";
-import { Book, Heart, Settings, Users, Bell } from "lucide-react";
+import { Book, Heart, Settings, Users, Bell, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
@@ -43,6 +43,7 @@ const Header = () => {
     { path: "/notifications", label: "الإشعارات", icon: Bell },
     { path: "/khatmah", label: "الختمة", icon: Users },
     { path: "/favorites", label: "المفضلة", icon: Heart },
+    { path: "/support", label: "الدعم", icon: MessageSquare },
     { path: "/settings", label: "الإعدادات", icon: Settings },
   ];
 

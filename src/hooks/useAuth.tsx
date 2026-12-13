@@ -1,9 +1,10 @@
-import { useState, useEffect, createContext, useContext, ReactNode, useCallback } from "react";
+import { useState, useEffect, createContext, useContext, ReactNode, useCallback, useRef } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/untypedClient";
 import type { UserRole } from "@/lib/firebase";
 import { toast } from "sonner";
 import { activateUserState, loadUserState } from "@/lib/userStateStore";
+import { blockedNow, type StaffRole } from "@/lib/adminRules";
 import { resolveAvatar } from "@/lib/profileAvatar";
 
 /**
@@ -27,6 +28,9 @@ export interface AppProfile {
   photoURL: string | null;
   isBanned: boolean;
   role: UserRole;
+  blockedUntil: string | null;
+  blockReason: string | null;
+  countryCode: string | null;
 }
 
 interface AuthContextType {
@@ -38,6 +42,9 @@ interface AuthContextType {
   isAdmin: boolean;
   isTeacher: boolean;
   isBanned: boolean;
+  isSupportAgent: boolean;
+  isModerator: boolean;
+  staffRoles: StaffRole[];
   signIn: (email: string, password: string) => Promise<void>;
   /** Signs in with an email address or a username (resolved server-side). */
   signInWithIdentifier: (identifier: string, password: string) => Promise<void>;
@@ -87,34 +94,43 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [role, setRole] = useState<UserRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isBanned, setIsBanned] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [staffRoles, setStaffRoles] = useState<StaffRole[]>([]);
+  const accountRef = useRef<string | null>(null);
 
   const loadUserData = useCallback(async (u: User) => {
+    setProfileLoading(true);
     const [{ data: profile }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id, username, display_name, avatar_url, email, is_blocked").eq("id", u.id).maybeSingle(),
+      supabase.from("profiles").select("id, username, display_name, avatar_url, email, is_blocked, blocked_until, block_reason, country_code").eq("id", u.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", u.id),
     ]);
+    if (accountRef.current !== u.id) return;
+    setStaffRoles((roles || []).map(r => r.role as StaffRole));
     const isAdmin = (roles || []).some((r) => r.role === "admin");
     const r: UserRole = isAdmin ? "admin" : "student";
     setRole(r);
-    if (profile?.is_blocked) {
-      setIsBanned(true);
-      return;
-    }
-    setIsBanned(false);
+    const banned = blockedNow(!!profile?.is_blocked, profile?.blocked_until ?? null);
+    setIsBanned(banned);
     setUserProfile({
       uid: u.id,
       email: profile?.email ?? u.email ?? null,
       username: profile?.username ?? null,
       displayName: profile?.display_name ?? toAppUser(u).displayName,
       photoURL: await resolveAvatar(profile?.avatar_url),
-      isBanned: false,
+      isBanned: banned,
+      blockedUntil: profile?.blocked_until ?? null,
+      blockReason: profile?.block_reason ?? null,
+      countryCode: profile?.country_code ?? null,
       role: r,
     });
+    setProfileLoading(false);
   }, []);
 
   useEffect(() => {
     // Listener first, then restore the persisted session.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+      accountRef.current = s?.user.id ?? null;
+      setProfileLoading(!!s?.user);
       setSession(s);
       setUser(s?.user ? toAppUser(s.user) : null);
       setIsLoading(false);
@@ -123,12 +139,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setTimeout(() => { activateUserState(s.user.id); void loadUserState(s.user.id); void loadUserData(s.user); }, 0);
       } else {
         activateUserState(null);
+        setStaffRoles([]);
         setRole(null);
         setUserProfile(null);
         setIsBanned(false);
       }
     });
     supabase.auth.getSession().then(({ data }) => {
+      accountRef.current = data.session?.user.id ?? null;
       activateUserState(data.session?.user?.id || null);
       setSession(data.session);
       setUser(data.session?.user ? toAppUser(data.session.user) : null);
@@ -137,6 +155,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
     return () => sub.subscription.unsubscribe();
   }, [loadUserData]);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    const current = session.user;
+    const refresh = () => { if (!document.hidden) void loadUserData(current); };
+    document.addEventListener('visibilitychange', refresh);
+    const channel = supabase.channel(`account-${crypto.randomUUID()}`).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${current.id}` }, refresh).subscribe();
+    const expiry = userProfile?.blockedUntil ? Date.parse(userProfile.blockedUntil) - Date.now() : 0;
+    const timer = isBanned && expiry > 0 ? setTimeout(refresh, Math.min(expiry + 100, 2147483647)) : undefined;
+    return () => { document.removeEventListener('visibilitychange', refresh); void supabase.removeChannel(channel); if (timer) clearTimeout(timer); };
+  }, [session?.user.id, userProfile?.blockedUntil, isBanned, loadUserData]);
 
   const signIn = async (email: string, password: string) => {
     setIsBanned(false);
@@ -228,7 +257,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         session,
         userProfile,
         role,
-        isLoading,
+        isLoading: isLoading || profileLoading,
+        staffRoles,
+        isSupportAgent: staffRoles.includes("support_agent"),
+        isModerator: staffRoles.includes("moderator"),
         isAdmin: role === "admin",
         isTeacher: role === "teacher" || role === "admin",
         isBanned,

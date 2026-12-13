@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { firestoreQuery, firestoreSet, firestoreDelete, COLLECTIONS } from "@/lib/firebase";
 import { toast } from "sonner";
 import Header from "@/components/Header";
+import OfficialInbox from "@/components/admin/OfficialInbox";
 import { arabicDigits } from "@/lib/displayFormat";
 
 interface NotificationItem {
@@ -202,6 +203,8 @@ const NotificationsPage = () => {
             </div>
           )}
         </div>
+
+        <OfficialInbox />
 
         {/* Tabs (All / Islamic) */}
         <div className="flex items-center gap-2 mb-5 overflow-x-auto scrollbar-none">
