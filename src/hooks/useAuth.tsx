@@ -99,38 +99,41 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const accountRef = useRef<string | null>(null);
 
   const loadUserData = useCallback(async (u: User) => {
-    setProfileLoading(true);
-    const [{ data: profile }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id, username, display_name, avatar_url, email, is_blocked, blocked_until, block_reason, country_code").eq("id", u.id).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", u.id),
-    ]);
-    if (accountRef.current !== u.id) return;
-    setStaffRoles((roles || []).map(r => r.role as StaffRole));
-    const isAdmin = (roles || []).some((r) => r.role === "admin");
-    const r: UserRole = isAdmin ? "admin" : "student";
-    setRole(r);
-    const banned = blockedNow(!!profile?.is_blocked, profile?.blocked_until ?? null);
-    setIsBanned(banned);
-    setUserProfile({
-      uid: u.id,
-      email: profile?.email ?? u.email ?? null,
-      username: profile?.username ?? null,
-      displayName: profile?.display_name ?? toAppUser(u).displayName,
-      photoURL: await resolveAvatar(profile?.avatar_url),
-      isBanned: banned,
-      blockedUntil: profile?.blocked_until ?? null,
-      blockReason: profile?.block_reason ?? null,
-      countryCode: profile?.country_code ?? null,
-      role: r,
-    });
-    setProfileLoading(false);
+    try {
+      const [{ data: profile }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("id, username, display_name, avatar_url, email, is_blocked, blocked_until, block_reason, country_code").eq("id", u.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", u.id),
+      ]);
+      const photoURL = await resolveAvatar(profile?.avatar_url);
+      if (accountRef.current !== u.id) return;
+      setStaffRoles((roles || []).map(r => r.role as StaffRole));
+      const r: UserRole = (roles || []).some((x) => x.role === "admin") ? "admin" : "student";
+      setRole(r);
+      const banned = blockedNow(!!profile?.is_blocked, profile?.blocked_until ?? null);
+      setIsBanned(banned);
+      setUserProfile({
+        uid: u.id,
+        email: profile?.email ?? u.email ?? null,
+        username: profile?.username ?? null,
+        displayName: profile?.display_name ?? toAppUser(u).displayName,
+        photoURL,
+        isBanned: banned,
+        blockedUntil: profile?.blocked_until ?? null,
+        blockReason: profile?.block_reason ?? null,
+        countryCode: profile?.country_code ?? null,
+        role: r,
+      });
+    } finally {
+      // Only the first load for an account holds pages back; later refreshes update in place.
+      if (accountRef.current === u.id) setProfileLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     // Listener first, then restore the persisted session.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+      if (accountRef.current !== (s?.user.id ?? null)) setProfileLoading(!!s?.user);
       accountRef.current = s?.user.id ?? null;
-      setProfileLoading(!!s?.user);
       setSession(s);
       setUser(s?.user ? toAppUser(s.user) : null);
       setIsLoading(false);
@@ -146,6 +149,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     });
     supabase.auth.getSession().then(({ data }) => {
+      if (accountRef.current !== (data.session?.user.id ?? null)) setProfileLoading(!!data.session?.user);
       accountRef.current = data.session?.user.id ?? null;
       activateUserState(data.session?.user?.id || null);
       setSession(data.session);
