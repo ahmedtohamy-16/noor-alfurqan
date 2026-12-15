@@ -516,6 +516,15 @@ export type Database = {
       }
       console_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       console_overview: { Args: { days?: number }; Returns: Json }
+      console_pages: {
+        Args: {
+          days?: number
+          page_number?: number
+          q?: string
+          sort_order?: string
+        }
+        Returns: Json
+      }
       console_users: {
         Args: {
           page_number?: number

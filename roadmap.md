@@ -92,3 +92,4 @@
 - [ ] Lightweight public-page views and country preferences
 - [ ] Verify permission/ban rules and browser flows; no existing/admin account impersonation
 - [ ] Reproduce and fix mobile desktop-width switch after successful sign-in; authorized temporary test accounts only
+- [ ] Fix missing home icons for downloads, ruqyah, hadith, lessons and prayer

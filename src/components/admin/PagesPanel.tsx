@@ -1,0 +1,14 @@
+import { useQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { consolePages } from '@/lib/admin.functions';
+import { useSearchParams,Link } from '@/lib/router-compat';
+import { useAuth } from '@/hooks/useAuth';
+import { Picker,Pagination,QueryState } from './shared';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { arabicDigits } from '@/lib/displayFormat';
+import { surahs } from '@/data/surahs';
+import { trackedPage } from '@/lib/analyticsRules';
+import { ExternalLink } from 'lucide-react';
+function pageTitle(path:string,title:string){const parts=path.split('/');if(parts[1]!=='surah')return title;const surah=surahs.find(s=>s.number===Number(parts[2]));return surah?`سورة ${surah.name}${parts[3]?` — الآية ${arabicDigits(parts[3])}`:''}`:title;}
+export default function PagesPanel(){const {user}=useAuth();const [params,setParams]=useSearchParams();const days=Number(params.get('days')??7)||0;const search=params.get('pageq')??'',sort=params.get('pagesort')??'views',page=Number(params.get('page')??0)||0;const change=(key:string,value:string)=>setParams(p=>{p.set(key,value);if(key!=='page')p.set('page','0');return p;},{replace:true});const fn=useServerFn(consolePages);const q=useQuery({queryKey:['console','pages',user?.uid,days,search,sort,page],queryFn:()=>fn({data:{days,q:search,sort,page}}),staleTime:60000});return <section className="space-y-5"><h2 className="text-xl font-bold">الصفحات والزيارات</h2><div className="grid sm:grid-cols-3 gap-3"><Input aria-label="البحث عن صفحة" placeholder="اسم القسم أو /surah/18" value={search} onChange={e=>change('pageq',e.target.value)} maxLength={150}/><Picker label="فترة الزيارات" value={String(days)} options={{'1':'اليوم','7':'آخر ٧ أيام','30':'آخر ٣٠ يومًا','0':'كل الوقت'}} onChange={v=>change('days',v)}/><Picker label="ترتيب الصفحات" value={sort} options={{views:'الأكثر فتحًا',path:'حسب الرابط'}} onChange={v=>change('pagesort',v)}/></div><QueryState pending={q.isPending} error={q.error} empty={!q.data?.rows.length} retry={()=>void q.refetch()}>{q.data?.rows.map(p=><div key={p.path} className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center py-4 border-b border-border"><div className="min-w-0"><p className="text-sm font-medium">{pageTitle(p.path,p.title)}</p><p dir="ltr" className="text-xs text-right text-muted-foreground truncate">{p.path}</p></div><span className="font-bold tabular-nums">{trackedPage(p.path)?arabicDigits(p.views):"خاص"}</span><Button asChild variant="ghost" size="icon" aria-label={`فتح ${pageTitle(p.path,p.title)}`}><Link to={p.path}><ExternalLink className="h-4 w-4"/></Link></Button></div>)}</QueryState><Pagination total={q.data?.total??0} page={page} onChange={p=>change('page',String(p))}/></section>;}
