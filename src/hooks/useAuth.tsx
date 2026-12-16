@@ -1,4 +1,5 @@
 import { useState, useEffect, createContext, useContext, ReactNode, useCallback, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/untypedClient";
 import type { UserRole } from "@/lib/firebase";
@@ -88,6 +89,7 @@ export const authErrorMessage = (err: any): string => {
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<AppUser | null>(null);
   const [userProfile, setUserProfile] = useState<AppProfile | null>(null);
@@ -132,7 +134,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // Listener first, then restore the persisted session.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      if (accountRef.current !== (s?.user.id ?? null)) setProfileLoading(!!s?.user);
+      if (accountRef.current !== (s?.user.id ?? null)) { setProfileLoading(!!s?.user); void queryClient.cancelQueries(); queryClient.clear(); }
       accountRef.current = s?.user.id ?? null;
       setSession(s);
       setUser(s?.user ? toAppUser(s.user) : null);
@@ -158,7 +160,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (data.session?.user) loadUserData(data.session.user);
     });
     return () => sub.subscription.unsubscribe();
-  }, [loadUserData]);
+  }, [loadUserData, queryClient]);
 
   useEffect(() => {
     if (!session?.user) return;
