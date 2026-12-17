@@ -86,10 +86,12 @@
 - [x] Home: show 8 sections with "عرض المزيد/عرض أقل"; hide empty default wird/stats cards — owner confirmed
 
 ## Admin command center
-- [ ] Supabase support, broadcasts, analytics, audit and protected administrative RPCs
-- [ ] Admin dashboard: overview, users, timed bans, roles, support, targeting, banners and audit
-- [ ] User support chat, private attachments, unread badges and targeted in-app inbox
-- [ ] Lightweight public-page views and country preferences
-- [ ] Verify permission/ban rules and browser flows; no existing/admin account impersonation
-- [ ] Reproduce and fix mobile desktop-width switch after successful sign-in; authorized temporary test accounts only
-- [ ] Fix missing home icons for downloads, ruqyah, hadith, lessons and prayer
+- [x] Supabase support, broadcasts, analytics, audit and protected administrative RPCs
+- [x] Admin dashboard: overview, users, timed bans, roles, support, targeting, banners and audit
+- [x] User support chat, private attachments, unread badges and targeted in-app inbox
+- [x] Lightweight public-page views and country preferences
+- [x] Verify permission/ban rules and browser flows; no existing/admin account impersonation
+- [x] Verify real temporary-account sign-in at 360/384/390px; fix admin intrinsic grid overflow, home remains mobile-width (native browser desktop-mode toggle cannot be controlled by the app)
+- [x] Fix missing home icons for downloads, ruqyah, hadith, lessons and prayer
+
+- [ ] Background push for admin broadcasts — in-app delivery verified; external push remains pending the separately requested notification-service hosting decision
