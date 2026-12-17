@@ -46,4 +46,4 @@
 - Quran loaders fall back to the verified local corpus on connection failure so offline navigation needs no server.
 - Sitemap lastmod uses reviewed significant page-content changes, never build time or arbitrary file commits.
 - Shared HTML cache policy excludes cookies, bearer tokens, Set-Cookie, private routes and non-200 responses to prevent cross-account caching.
-- Admin/support security and analytics rules live in src/components/admin/AGENTS.md.
+- Admin rules: src/components/admin/AGENTS.md.
