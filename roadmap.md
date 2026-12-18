@@ -79,7 +79,7 @@
 - [ ] Verify available tafsir sources and remove Tantawi entirely
 - [ ] Review all Asma content against the supplied Qawaid al-Muthla book — list done; evidence added Dec 10, owner review of hadith sources pending
 - [ ] Diagnose mobile layout after registration — temporary-account signup test authorized by owner
-- [ ] Replace Firebase push — owner requests Node.js service; hosting and push credentials needed for live delivery
+- [ ] Replace Firebase push with in-app code (own encryption/sending, no Firebase) — owner wants minimal database reads: plan each user once a day into a queue, frequent check is one tiny lookup
 
 ## December 10 requests
 - [x] Asma page: collapse intro behind "عرض المزيد"; name dialog shows meaning plus verses (each opens in the mushaf) or hadith

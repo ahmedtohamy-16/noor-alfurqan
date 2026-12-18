@@ -129,6 +129,7 @@ export type Database = {
         Row: {
           broadcast_id: string
           created_at: string
+          pushed_at: string | null
           read_at: string | null
           user_id: string
         }
@@ -136,12 +137,14 @@ export type Database = {
         Insert: {
           broadcast_id: string
           created_at?: string
+          pushed_at?: string | null
           read_at?: string | null
           user_id: string
         }
         Update: {
           broadcast_id?: string
           created_at?: string
+          pushed_at?: string | null
           read_at?: string | null
           user_id?: string
         }
@@ -286,6 +289,130 @@ export type Database = {
           username?: string
         }
         Relationships: []
+      }
+      push_cron_token: {
+        Row: {
+          id: boolean
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          token?: string
+        }
+        Update: {
+          id?: boolean
+          token?: string
+        }
+        Relationships: []
+      }
+      push_deliveries: {
+        Row: {
+          created_at: string
+          dedupe_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_deliveries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_deliveries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_prayer_cache: {
+        Row: {
+          cache_key: string
+          created_at: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          cache_key: string
+          created_at?: string
+          payload: NonNullable<Json>
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          failures: number
+          id: string
+          last_success_at: string | null
+          p256dh: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          failures?: number
+          id?: string
+          last_success_at?: string | null
+          p256dh: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          failures?: number
+          id?: string
+          last_success_at?: string | null
+          p256dh?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       support_tickets: {
         Row: {
@@ -545,6 +672,13 @@ export type Database = {
       }
       is_reserved_username: { Args: { name: string }; Returns: boolean }
       merge_user_json: { Args: { base: Json; patch: Json }; Returns: Json }
+      push_targets: {
+        Args: { after_user: string; page_size: number }
+        Returns: {
+          settings: Json
+          user_id: string
+        }[]
+      }
       read_account_state: { Args: { expected_owner: string }; Returns: Json }
       read_broadcast: { Args: { bid: string }; Returns: undefined }
       read_user_state: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -564,6 +698,7 @@ export type Database = {
         Returns: undefined
       }
       sync_user_state: { Args: { changes: Json }; Returns: undefined }
+      verify_push_cron: { Args: { candidate: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "support_agent"

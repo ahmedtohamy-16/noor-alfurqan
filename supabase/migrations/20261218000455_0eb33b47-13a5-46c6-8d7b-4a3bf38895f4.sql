@@ -1,0 +1,1 @@
+CREATE POLICY push_cron_token_locked ON public.push_cron_token AS RESTRICTIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
