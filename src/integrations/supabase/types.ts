@@ -340,6 +340,58 @@ export type Database = {
           },
         ]
       }
+      push_jobs: {
+        Row: {
+          attempts: number
+          created_at: string
+          due_at: string
+          id: string
+          job_key: string
+          kind: string
+          locked_until: string | null
+          payload: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          due_at?: string
+          id?: string
+          job_key: string
+          kind: string
+          locked_until?: string | null
+          payload?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          due_at?: string
+          id?: string
+          job_key?: string
+          kind?: string
+          locked_until?: string | null
+          payload?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_jobs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_jobs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       push_prayer_cache: {
         Row: {
           cache_key: string
@@ -356,6 +408,25 @@ export type Database = {
           cache_key?: string
           created_at?: string
           payload?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      push_runtime: {
+        Row: {
+          heartbeat_at: string
+          id: boolean
+          public_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          heartbeat_at?: string
+          id?: boolean
+          public_key: string
+        }
+        Update: {
+          heartbeat_at?: string
+          id?: boolean
+          public_key?: string
         }
         Relationships: []
       }
@@ -686,6 +757,30 @@ export type Database = {
         Args: { page_path: string; page_title: string; session_id: string }
         Returns: undefined
       }
+      register_web_push: {
+        Args: {
+          agent: string
+          auth_key: string
+          ep: string
+          public_key: string
+        }
+        Returns: boolean
+      }
+      register_web_push_for: {
+        Args: {
+          agent: string
+          auth_key: string
+          ep: string
+          public_key: string
+          uid: string
+        }
+        Returns: boolean
+      }
+      remove_web_push: { Args: { ep: string }; Returns: boolean }
+      remove_web_push_for: {
+        Args: { ep: string; uid: string }
+        Returns: boolean
+      }
       set_account_country: { Args: { code: string }; Returns: undefined }
       support_action: {
         Args: { action: string; payload?: Json }
@@ -698,7 +793,10 @@ export type Database = {
         Returns: undefined
       }
       sync_user_state: { Args: { changes: Json }; Returns: undefined }
+      test_web_push: { Args: { ep: string }; Returns: boolean }
+      test_web_push_for: { Args: { ep: string; uid: string }; Returns: boolean }
       verify_push_cron: { Args: { candidate: string }; Returns: boolean }
+      web_push_config: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "support_agent"

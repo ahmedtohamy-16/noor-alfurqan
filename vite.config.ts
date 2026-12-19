@@ -23,7 +23,7 @@ const offlineWorker = VitePWA({
   devOptions: { enabled: false },
   workbox: {
     additionalManifestEntries: [amiriRegular, amiriBold].map((asset) => ({ url: asset.url, revision: null })),
-    globIgnores: ["**/firebase-messaging-sw.js", "**/sitemap*.xml"],
+    globIgnores: ["**/firebase-messaging-sw.js", "**/noor-push-sw.js", "**/sitemap*.xml"],
     globPatterns: ["**/*.{js,css,png,jpg,svg,ico,woff,woff2}", "data/quranAyats.json", "manifest.webmanifest"],
     maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
     // Pages are server-rendered: there is no index.html to fall back to.

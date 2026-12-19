@@ -95,3 +95,9 @@
 - [x] Fix missing home icons for downloads, ruqyah, hadith, lessons and prayer
 
 - [ ] Background push for admin broadcasts — in-app delivery verified; external push remains pending the separately requested notification-service hosting decision
+
+## Custom notifications
+- [ ] Own Node.js sender + encrypted Web Push, event-driven indexed schedule queue, no Firebase notification SDK
+- [ ] Location-based timing: actual coordinates, location timezone and saved/recommended country method; no fabricated default city
+- [ ] Replace client registration/settings/test flow and preserve offline worker
+- [ ] Verify rules and browser states; deployment on a Node.js host awaits owner setup

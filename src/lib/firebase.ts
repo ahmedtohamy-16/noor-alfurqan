@@ -21,7 +21,6 @@ import {
   serverTimestamp,
   QueryConstraint
 } from "firebase/firestore";
-import { getMessaging, getToken, onMessage, Messaging } from "firebase/messaging";
 import { personalCollections, personalGet, personalSet, personalDelete, personalQuery } from "./personalDataBridge";
 
 // Firebase configuration - these are public/publishable keys
@@ -39,7 +38,6 @@ const VAPID_KEY = "BP155IMLyCP2dszPBBJOglRtDuL0TNZkWNhxtk6EQFqtoGJ99q5yL4RxvPxU8
 // Initialize Firebase app
 let app: FirebaseApp;
 let db: Firestore;
-let messaging: Messaging | null = null;
 
 const initializeFirebaseApp = (): FirebaseApp => {
   if (getApps().length === 0) {
@@ -83,8 +81,6 @@ export interface UserProfile {
 // Get Firestore
 export const getFirestoreDb = (): Firestore => db;
 
-// Get VAPID key
-export const getVapidKey = (): string => VAPID_KEY;
 
 // Check if Firebase is configured
 export const isFirebaseConfigured = (): boolean => true;
@@ -103,7 +99,6 @@ export const COLLECTIONS = {
   KHATMAHS: "khatmahs",
   KHATMAH_PARTICIPANTS: "khatmah_participants",
   NOTIFICATION_HISTORY: "notification_history",
-  PUSH_SUBSCRIPTIONS: "push_subscriptions",
   USER_READING_SETTINGS: "user_reading_settings",
   USER_AZKAR_PROGRESS: "user_azkar_progress",
   LESSONS: "lessons",
@@ -296,64 +291,6 @@ export const firestoreSubscribe = <T>(
       callback(null);
     }
   });
-};
-
-// ==================== FCM MESSAGING ====================
-
-// Check if browser supports FCM (Safari iOS doesn't support it fully)
-const isSafariIOS = (): boolean => {
-  if (typeof window === "undefined") return false;
-  const ua = window.navigator.userAgent;
-  const iOS = /iPad|iPhone|iPod/.test(ua);
-  const webkit = /WebKit/.test(ua);
-  const isSafari = /Safari/.test(ua) && !/Chrome/.test(ua) && !/CriOS/.test(ua);
-  return iOS && webkit && isSafari;
-};
-
-export const initializeMessaging = async (): Promise<Messaging | null> => {
-  if (typeof window === "undefined" || !("Notification" in window)) {
-    console.log("Notifications not supported in this environment");
-    return null;
-  }
-  
-  // Safari on iOS doesn't support Web Push notifications
-  if (isSafariIOS()) {
-    console.log("FCM not supported on Safari iOS");
-    return null;
-  }
-  
-  try {
-    if (!messaging) {
-      messaging = getMessaging(app);
-    }
-    return messaging;
-  } catch (error) {
-    console.error("❌ Failed to initialize messaging:", error);
-    return null;
-  }
-};
-
-export const requestFCMToken = async (): Promise<string | null> => {
-  const msg = await initializeMessaging();
-  if (!msg) return null;
-  
-  try {
-    const { registerMessagingWorker } = await import("./messagingWorker");
-    const serviceWorkerRegistration = await registerMessagingWorker();
-    const token = await getToken(msg, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
-    console.log("✅ FCM token obtained");
-    return token;
-  } catch (error) {
-    console.error("❌ Failed to get FCM token:", error);
-    return null;
-  }
-};
-
-export const onForegroundMessage = async (callback: (payload: any) => void) => {
-  const msg = await initializeMessaging();
-  if (!msg) return () => {};
-  
-  return onMessage(msg, callback);
 };
 
 // Export instances and utilities
