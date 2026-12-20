@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useUserSettings } from "./useUserSettings";
-import { useFCMNotifications } from "./useFCMNotifications";
+import { useWebPushNotifications } from "./useWebPushNotifications";
 
 /**
  * Main notifications hook - facade for all notification functionality
@@ -8,7 +8,7 @@ import { useFCMNotifications } from "./useFCMNotifications";
 export const useNotifications = () => {
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const { settings } = useUserSettings();
-  const fcm = useFCMNotifications();
+  const push = useWebPushNotifications();
 
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
@@ -17,21 +17,21 @@ export const useNotifications = () => {
   }, []);
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
-    const success = await fcm.enableNotifications();
+    const success = await push.enableNotifications();
     if (success) setPermission("granted");
     return success;
-  }, [fcm]);
+  }, [push]);
 
   const disableNotifications = useCallback(async () => {
-    await fcm.disableNotifications();
-  }, [fcm]);
+    await push.disableNotifications();
+  }, [push]);
 
   const sendNotification = useCallback(
     (title: string, options?: NotificationOptions) => {
       if (permission !== "granted" || !settings.notifications_enabled) return null;
-      return fcm.sendLocalNotification(title, options?.body || "", options);
+      return push.sendLocalNotification(title, options?.body || "", options);
     },
-    [permission, settings.notifications_enabled, fcm]
+    [permission, settings.notifications_enabled, push]
   );
 
   const schedulePrayerReminder = useCallback((_prayerName: string, _prayerTime: string) => {}, []);
@@ -39,14 +39,14 @@ export const useNotifications = () => {
 
   return {
     permission,
-    isEnabled: fcm.isEnabled,
-    isSupported: fcm.isSupported,
-    isLoading: fcm.isLoading,
+    isEnabled: push.isEnabled,
+    isSupported: push.isSupported,
+    isLoading: push.isLoading,
     requestPermission,
     disableNotifications,
     sendNotification,
     schedulePrayerReminder,
     scheduleWirdReminder,
-    testPushNotification: fcm.testNotification,
+    testPushNotification: push.testNotification,
   };
 };

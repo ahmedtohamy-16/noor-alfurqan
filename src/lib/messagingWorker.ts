@@ -10,3 +10,10 @@ export async function retireLegacyMessagingWorker() {
     if (script && new URL(script).pathname === "/firebase-messaging-sw.js") await reg.unregister();
   }
 }
+
+export async function unsubscribeDevicePush() {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+  const reg = await navigator.serviceWorker.getRegistration(PUSH_SCOPE);
+  const subscription = await reg?.pushManager.getSubscription();
+  if (subscription && !(await subscription.unsubscribe())) throw new Error("تعذّر إلغاء إشعارات هذا الجهاز");
+}

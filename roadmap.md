@@ -101,3 +101,6 @@
 - [ ] Location-based timing: actual coordinates, location timezone and saved/recommended country method; no fabricated default city
 - [ ] Replace client registration/settings/test flow and preserve offline worker
 - [ ] Verify rules and browser states; deployment on a Node.js host awaits owner setup
+
+- [x] Owner rejected Railway/any additional hosting: retain local notifications while app is open; do not connect external infrastructure
+- [ ] Review Google noindex email screenshots — affected URLs requested; preserve intentional private-page noindex

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { activateUserState, loadUserState } from "@/lib/userStateStore";
 import { blockedNow, type StaffRole } from "@/lib/adminRules";
 import { resolveAvatar } from "@/lib/profileAvatar";
+import { unsubscribeDevicePush } from "@/lib/messagingWorker";
 
 /**
  * Supabase Auth is the only account system.
@@ -143,6 +144,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Defer DB calls out of the auth callback.
         setTimeout(() => { activateUserState(s.user.id); void loadUserState(s.user.id); void loadUserData(s.user); }, 0);
       } else {
+        void unsubscribeDevicePush().catch(() => {});
         activateUserState(null);
         setStaffRoles([]);
         setRole(null);
@@ -226,6 +228,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
+    // Unsubscribe before destroying the session; no notifications may reach a signed-out device.
+    await unsubscribeDevicePush();
     await supabase.auth.signOut();
     setRole(null);
     setUserProfile(null);

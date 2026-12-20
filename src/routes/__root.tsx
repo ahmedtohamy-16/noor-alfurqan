@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useGuestMigration } from '@/hooks/useGuestMigration';
 import BottomNavigation from '@/components/BottomNavigation';
 import GlobalAudioPlayer from '@/components/GlobalAudioPlayer';
-import WirdReminderScheduler from '@/components/WirdReminderScheduler';
+import LocalReminderScheduler from '@/components/LocalReminderScheduler';
 import NotFound from '@/pages/NotFound';
 import { reportLovableError } from '@/lib/lovable-error-reporting';
 import { registerAppWorker } from '@/lib/registerAppWorker';
@@ -49,7 +49,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => { void registerAppWorker().catch(error => console.warn('Offline support unavailable', error)); }, []);
   return <HelmetProvider><QueryClientProvider client={queryClient}><AuthProvider><ProProvider><ThemeProvider><ReadingSettingsProvider><GlobalAudioProvider><DownloadManagerProvider><TooltipProvider><GuestMigrationHandler>
-    <WirdReminderScheduler /><Toaster /><Sonner /><AppAdministration /><Outlet /><GlobalAudioPlayer /><BottomNavigation />
+    <LocalReminderScheduler /><Toaster /><Sonner /><AppAdministration /><Outlet /><GlobalAudioPlayer /><BottomNavigation />
   </GuestMigrationHandler></TooltipProvider></DownloadManagerProvider></GlobalAudioProvider></ReadingSettingsProvider></ThemeProvider></ProProvider></AuthProvider></QueryClientProvider></HelmetProvider>;
 }
 function RootError({ error, reset }: ErrorComponentProps) {

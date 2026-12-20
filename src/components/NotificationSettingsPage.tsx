@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Header from "@/components/Header";
 import BottomNavigation from "@/components/BottomNavigation";
 import { useUserSettings } from "@/hooks/useUserSettings";
-import { useFCMNotifications } from "@/hooks/useFCMNotifications";
+import { useWebPushNotifications } from "@/hooks/useWebPushNotifications";
 import { useAdhanAudio, adhanSounds, AdhanSoundId } from "@/hooks/useAdhanAudio";
 import { toast } from "sonner";
 import { arabicDigits } from "@/lib/displayFormat";
@@ -36,7 +36,7 @@ const NotificationSettingsPage = () => {
     catch { toast.error("تعذّر حفظ التنبيهات في حسابك؛ أعد المحاولة"); }
     finally { setSaving(false); }
   };
-  const { isEnabled, permission, enableNotifications, disableNotifications, testNotification } = useFCMNotifications();
+  const { isEnabled, permission, isLoading, isConfigured, enableNotifications, disableNotifications, testNotification } = useWebPushNotifications();
   const { previewAdhan, stopAdhan } = useAdhanAudio();
   
   const [azkarOpen, setAzkarOpen] = useState(false);
@@ -84,12 +84,9 @@ const NotificationSettingsPage = () => {
   const handleMainToggle = async () => {
     if (!isEnabled) {
       const success = await enableNotifications();
-      if (success) {
-        toast.success("تم تفعيل الإشعارات");
-      }
+      if (!success) return;
     } else {
       await disableNotifications();
-      toast.success("تم إيقاف الإشعارات");
     }
   };
 
@@ -210,10 +207,13 @@ const NotificationSettingsPage = () => {
                   </p>
                 </div>
               </div>
-              <Switch checked={isEnabled && permission === "granted"} disabled={permission === "denied"} onCheckedChange={handleMainToggle} aria-label="تفعيل الإشعارات" />
+              <Switch checked={isEnabled && permission === "granted"} disabled={permission === "denied" || isLoading} onCheckedChange={handleMainToggle} aria-label="تفعيل الإشعارات" />
             </div>
           </Card>
 
+          {user && !isConfigured && !isLoading && (
+            <p role="status" className="text-sm text-muted-foreground text-center">التنبيهات تعمل أثناء فتح التطبيق. لا تصل بعد إغلاقه.</p>
+          )}
           {permission === "denied" && (
             <Card className="p-4 border-destructive/40 bg-destructive/5">
               <p className="font-medium text-foreground">الإشعارات محظورة من المتصفح</p>
@@ -239,6 +239,7 @@ const NotificationSettingsPage = () => {
             <Button 
               variant="outline" 
               className="w-full gap-2"
+              disabled={isLoading}
               onClick={() => testNotification()}
             >
               <Bell className="w-4 h-4" />
