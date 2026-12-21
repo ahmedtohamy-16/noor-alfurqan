@@ -79,7 +79,7 @@
 - [ ] Verify available tafsir sources and remove Tantawi entirely
 - [ ] Review all Asma content against the supplied Qawaid al-Muthla book — list done; evidence added Dec 10, owner review of hadith sources pending
 - [ ] Diagnose mobile layout after registration — temporary-account signup test authorized by owner
-- [ ] Replace Firebase push with in-app code (own encryption/sending, no Firebase) — owner wants minimal database reads: plan each user once a day into a queue, frequent check is one tiny lookup
+- [x] Replaced Firebase notification code with local notifications plus optional Node.js sender; no additional hosting connected
 
 ## December 10 requests
 - [x] Asma page: collapse intro behind "عرض المزيد"; name dialog shows meaning plus verses (each opens in the mushaf) or hadith
@@ -94,13 +94,16 @@
 - [x] Verify real temporary-account sign-in at 360/384/390px; fix admin intrinsic grid overflow, home remains mobile-width (native browser desktop-mode toggle cannot be controlled by the app)
 - [x] Fix missing home icons for downloads, ruqyah, hadith, lessons and prayer
 
-- [ ] Background push for admin broadcasts — in-app delivery verified; external push remains pending the separately requested notification-service hosting decision
+- [ ] Background push for admin broadcasts — queue code ready; not activated because owner rejects additional hosting
 
 ## Custom notifications
-- [ ] Own Node.js sender + encrypted Web Push, event-driven indexed schedule queue, no Firebase notification SDK
-- [ ] Location-based timing: actual coordinates, location timezone and saved/recommended country method; no fabricated default city
-- [ ] Replace client registration/settings/test flow and preserve offline worker
-- [ ] Verify rules and browser states; deployment on a Node.js host awaits owner setup
+- [x] Own Node.js sender code + encrypted Web Push and event-driven indexed queue, Firebase SDK and four deployed notification functions removed
+- [x] Location-based timing rules: actual coordinates, location timezone and saved/recommended country method; no fabricated default city
+- [x] Replace client registration/settings/test flow and preserve offline worker
+- [x] 12 rule tests and real temporary-account enable/test/refresh/disable flow passed; temporary account removed
+- [ ] Closed-app Node.js delivery — not activated: owner rejects additional hosting; local open-app delivery works
 
 - [x] Owner rejected Railway/any additional hosting: retain local notifications while app is open; do not connect external infrastructure
 - [ ] Review Google noindex email screenshots — affected URLs requested; preserve intentional private-page noindex
+
+- [x] Live home, Quran, surah 18 and ayah 18:12 return index/follow with no X-Robots-Tag; screenshot-specific Google URLs remain unknown
