@@ -104,6 +104,6 @@
 - [ ] Closed-app Node.js delivery — not activated: owner rejects additional hosting; local open-app delivery works
 
 - [x] Owner rejected Railway/any additional hosting: retain local notifications while app is open; do not connect external infrastructure
-- [ ] Review Google noindex email screenshots — affected URLs requested; preserve intentional private-page noindex
+- [x] Google indexing report reviewed (6.03K not indexed / 943 indexed): live site serves index/follow + self canonicals on public pages, noindex only on private/search/404; www and lovable.app copies canonicalize to nooralfurqan.app; no code fault found. Per-URL lists are not readable from here (Search Console property not linked to the project)
 
 - [x] Live home, Quran, surah 18 and ayah 18:12 return index/follow with no X-Robots-Tag; screenshot-specific Google URLs remain unknown
