@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { hadithPreview } from "@/lib/hadithDisplayRules";
 import { arabicDigits } from "@/lib/displayFormat";
 import { Share2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,7 @@ interface Props {
 }
 
 const HadithOfTheDayCard = ({ hadith, loading, onShare }: Props) => {
+  const [expanded, setExpanded] = useState(false);
   const book = hadith ? getBookById(hadith.bookId) : undefined;
 
   return (
@@ -30,13 +33,14 @@ const HadithOfTheDayCard = ({ hadith, loading, onShare }: Props) => {
         ) : hadith ? (
           <>
             <p
-              className="text-center text-lg sm:text-xl leading-loose line-clamp-5"
+              className="text-center text-lg sm:text-xl leading-loose"
               style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
               dir="rtl"
             >
-              «{hadith.text}»
+              «{expanded ? hadith.text : hadithPreview(hadith.text)}»
             </p>
 
+            {hadith.text.length > 220 && <Button variant="ghost" className="min-h-11 text-primary w-full" onClick={() => setExpanded(!expanded)}>{expanded ? 'إخفاء' : 'اقرأ المزيد'}</Button>}
             <div className="mt-5 text-center text-sm">
               {hadith.narrator && (
                 <p className="opacity-95 font-medium">— {hadith.narrator}</p>

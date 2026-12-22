@@ -59,6 +59,7 @@ const DisplaySettingsPanel = ({ settings: savedSettings, onChange: commit }: Dis
           <span className="text-sm text-muted-foreground">{arabicDigits(settings.fontSize)}px</span>
         </div>
         <Slider
+          dir="rtl" aria-label="حجم الخط"
           value={[settings.fontSize]}
           min={18}
           max={40}
@@ -74,6 +75,7 @@ const DisplaySettingsPanel = ({ settings: savedSettings, onChange: commit }: Dis
           <span className="text-sm text-muted-foreground">{arabicDigits(settings.lineHeight.toFixed(1))}</span>
         </div>
         <Slider
+          dir="rtl" aria-label="المسافة بين الأسطر"
           value={[settings.lineHeight]}
           min={1.5}
           max={3}

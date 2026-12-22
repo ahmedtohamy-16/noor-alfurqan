@@ -160,7 +160,7 @@ const SettingsPage = () => {
                       <p className="text-sm text-muted-foreground">تفعيل المظهر الداكن للتطبيق</p>
                     </div>
                   </div>
-                  <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} />
+                  <Switch aria-label="الوضع الليلي" checked={theme === "dark"} onCheckedChange={toggleTheme} />
                 </div>
               </Card>
 
@@ -207,6 +207,7 @@ const SettingsPage = () => {
                       <span className="text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">{arabicDigits(readingSettings.fontSize)}px</span>
                     </div>
                     <Slider
+                      dir="rtl" aria-label="حجم الخط"
                       value={[readingSettings.fontSize]}
                       min={16}
                       max={48}
@@ -227,6 +228,7 @@ const SettingsPage = () => {
                       <span className="text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">{arabicDigits(readingSettings.lineHeight.toFixed(1))}</span>
                     </div>
                     <Slider
+                      dir="rtl" aria-label="ارتفاع السطر"
                       value={[readingSettings.lineHeight]}
                       min={1.5}
                       max={3}
@@ -300,7 +302,7 @@ const SettingsPage = () => {
                       <p className="text-sm text-muted-foreground">تذكير يومي لقراءة وردك من القرآن</p>
                     </div>
                   </div>
-                  <Switch checked={settings.daily_wird_enabled} onCheckedChange={handleDailyWirdToggle} />
+                  <Switch aria-label="تذكير الورد اليومي" checked={settings.daily_wird_enabled} onCheckedChange={handleDailyWirdToggle} />
                 </div>
 
                 {settings.daily_wird_enabled && (

@@ -43,12 +43,12 @@ const SurahCard = ({ surah, index }: SurahCardProps) => {
               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-medium ${
                 isMeccan
                   ? "bg-primary/10 text-primary"
-                  : "bg-accent/25 text-accent-foreground"
+                  : "bg-accent/25 text-foreground"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isMeccan ? "bg-primary" : "bg-accent-foreground/70"
+                  isMeccan ? "bg-primary" : "bg-foreground/70"
                 }`}
               />
               {isMeccan ? "مكية" : "مدنية"}

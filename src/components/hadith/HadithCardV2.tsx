@@ -1,4 +1,5 @@
 import { arabicDigits } from "@/lib/displayFormat";
+import { hadithPreview } from "@/lib/hadithDisplayRules";
 import { useState } from "react";
 import { Bookmark, BookmarkCheck, Copy, Share2, BookOpenText, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,7 @@ const HadithCardV2 = ({
         </div>
         <button
           onClick={onToggleBookmark}
-          className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
+          className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
           aria-label={isBookmarked ? "إزالة من المحفوظات" : "حفظ"}
         >
           {isBookmarked ? (
@@ -84,7 +85,7 @@ const HadithCardV2 = ({
 
       {/* narrator */}
       {hadith.narrator && (
-        <p className="text-sm font-bold mb-3 text-[hsl(var(--gold-gradient-end))]">
+        <p className="text-sm font-bold mb-3 text-foreground">
           عن {hadith.narrator}
         </p>
       )}
@@ -93,17 +94,17 @@ const HadithCardV2 = ({
       <div
         className={cn(
           "text-foreground/95 leading-[2.1] text-[19px]",
-          !expanded && "line-clamp-4"
+          false
         )}
         style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
       >
-        <HadithHighlightedText text={matn} query={searchQuery} />
+        <HadithHighlightedText text={expanded ? matn : hadithPreview(matn)} query={searchQuery} />
       </div>
 
       {matn.length > 220 && !expanded && (
         <button
           onClick={() => setExpanded(true)}
-          className="mt-2 text-xs font-bold text-[hsl(var(--gold-gradient-end))] hover:underline"
+          className="mt-2 min-h-11 px-3 text-sm font-bold text-primary hover:underline"
         >
           اقرأ المزيد
         </button>

@@ -107,3 +107,9 @@
 - [x] Google indexing report reviewed (6.03K not indexed / 943 indexed): live site serves index/follow + self canonicals on public pages, noindex only on private/search/404; www and lovable.app copies canonicalize to nooralfurqan.app; no code fault found. Per-URL lists are not readable from here (Search Console property not linked to the project)
 
 - [x] Live home, Quran, surah 18 and ayah 18:12 return index/follow with no X-Robots-Tag; screenshot-specific Google URLs remain unknown
+
+## December 22 audit
+- [ ] Review selected sc-domain:nooralfurqan.app Search Console; exclusion example exports await owner (API lacks report lists)
+- [ ] Fix dark contrast, font slider direction, daily hadith consistency/preview, player overlap
+- [ ] Fix four page titles, three legacy story redirects, hydration mismatch and accessibility labels/targets, Pro typo
+- [ ] Verify mobile/desktop light/dark and rule tests

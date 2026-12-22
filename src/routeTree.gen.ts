@@ -31,6 +31,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProphetStoriesRouteImport } from './routes/prophet-stories'
+import { Route as ProphetsRouteImport } from './routes/prophets'
+import { Route as QisasRouteImport } from './routes/qisas'
 import { Route as QuranRouteImport } from './routes/quran'
 import { Route as ReadingStatsRouteImport } from './routes/reading-stats'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -38,6 +40,7 @@ import { Route as RuqyahRouteImport } from './routes/ruqyah'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SplashRouteImport } from './routes/splash'
+import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TasbihRouteImport } from './routes/tasbih'
 import { Route as TeacherRouteImport } from './routes/teacher'
@@ -161,6 +164,16 @@ const ProphetStoriesRoute = ProphetStoriesRouteImport.update({
   path: '/prophet-stories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProphetsRoute = ProphetsRouteImport.update({
+  id: '/prophets',
+  path: '/prophets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QisasRoute = QisasRouteImport.update({
+  id: '/qisas',
+  path: '/qisas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuranRoute = QuranRouteImport.update({
   id: '/quran',
   path: '/quran',
@@ -194,6 +207,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SplashRoute = SplashRouteImport.update({
   id: '/splash',
   path: '/splash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesRoute = StoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -281,6 +299,8 @@ export interface FileRoutesByFullPath {
   '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
   '/prophet-stories': typeof ProphetStoriesRoute
+  '/prophets': typeof ProphetsRoute
+  '/qisas': typeof QisasRoute
   '/quran': typeof QuranRoute
   '/reading-stats': typeof ReadingStatsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -288,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/splash': typeof SplashRoute
+  '/stories': typeof StoriesRoute
   '/support': typeof SupportRoute
   '/tasbih': typeof TasbihRoute
   '/teacher': typeof TeacherRoute
@@ -324,6 +345,8 @@ export interface FileRoutesByTo {
   '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
   '/prophet-stories': typeof ProphetStoriesRoute
+  '/prophets': typeof ProphetsRoute
+  '/qisas': typeof QisasRoute
   '/quran': typeof QuranRoute
   '/reading-stats': typeof ReadingStatsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -331,6 +354,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/splash': typeof SplashRoute
+  '/stories': typeof StoriesRoute
   '/support': typeof SupportRoute
   '/tasbih': typeof TasbihRoute
   '/teacher': typeof TeacherRoute
@@ -368,6 +392,8 @@ export interface FileRoutesById {
   '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
   '/prophet-stories': typeof ProphetStoriesRoute
+  '/prophets': typeof ProphetsRoute
+  '/qisas': typeof QisasRoute
   '/quran': typeof QuranRoute
   '/reading-stats': typeof ReadingStatsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -375,6 +401,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/splash': typeof SplashRoute
+  '/stories': typeof StoriesRoute
   '/support': typeof SupportRoute
   '/tasbih': typeof TasbihRoute
   '/teacher': typeof TeacherRoute
@@ -413,6 +440,8 @@ export interface FileRouteTypes {
     | '/pro'
     | '/profile'
     | '/prophet-stories'
+    | '/prophets'
+    | '/qisas'
     | '/quran'
     | '/reading-stats'
     | '/reset-password'
@@ -420,6 +449,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/splash'
+    | '/stories'
     | '/support'
     | '/tasbih'
     | '/teacher'
@@ -456,6 +486,8 @@ export interface FileRouteTypes {
     | '/pro'
     | '/profile'
     | '/prophet-stories'
+    | '/prophets'
+    | '/qisas'
     | '/quran'
     | '/reading-stats'
     | '/reset-password'
@@ -463,6 +495,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/splash'
+    | '/stories'
     | '/support'
     | '/tasbih'
     | '/teacher'
@@ -499,6 +532,8 @@ export interface FileRouteTypes {
     | '/pro'
     | '/profile'
     | '/prophet-stories'
+    | '/prophets'
+    | '/qisas'
     | '/quran'
     | '/reading-stats'
     | '/reset-password'
@@ -506,6 +541,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/splash'
+    | '/stories'
     | '/support'
     | '/tasbih'
     | '/teacher'
@@ -543,6 +579,8 @@ export interface RootRouteChildren {
   ProRoute: typeof ProRoute
   ProfileRoute: typeof ProfileRoute
   ProphetStoriesRoute: typeof ProphetStoriesRoute
+  ProphetsRoute: typeof ProphetsRoute
+  QisasRoute: typeof QisasRoute
   QuranRoute: typeof QuranRoute
   ReadingStatsRoute: typeof ReadingStatsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -550,6 +588,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   SplashRoute: typeof SplashRoute
+  StoriesRoute: typeof StoriesRoute
   SupportRoute: typeof SupportRoute
   TasbihRoute: typeof TasbihRoute
   TeacherRoute: typeof TeacherRoute
@@ -720,6 +759,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProphetStoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prophets': {
+      id: '/prophets'
+      path: '/prophets'
+      fullPath: '/prophets'
+      preLoaderRoute: typeof ProphetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qisas': {
+      id: '/qisas'
+      path: '/qisas'
+      fullPath: '/qisas'
+      preLoaderRoute: typeof QisasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quran': {
       id: '/quran'
       path: '/quran'
@@ -767,6 +820,13 @@ declare module '@tanstack/react-router' {
       path: '/splash'
       fullPath: '/splash'
       preLoaderRoute: typeof SplashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories': {
+      id: '/stories'
+      path: '/stories'
+      fullPath: '/stories'
+      preLoaderRoute: typeof StoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -879,6 +939,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProRoute: ProRoute,
   ProfileRoute: ProfileRoute,
   ProphetStoriesRoute: ProphetStoriesRoute,
+  ProphetsRoute: ProphetsRoute,
+  QisasRoute: QisasRoute,
   QuranRoute: QuranRoute,
   ReadingStatsRoute: ReadingStatsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -886,6 +948,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   SplashRoute: SplashRoute,
+  StoriesRoute: StoriesRoute,
   SupportRoute: SupportRoute,
   TasbihRoute: TasbihRoute,
   TeacherRoute: TeacherRoute,

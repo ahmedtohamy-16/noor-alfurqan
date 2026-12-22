@@ -84,7 +84,7 @@ const Header = () => {
             </div>
           ) : (
             <div className="flex items-center justify-between h-14">
-              <Link to="/" className="flex items-center gap-2">
+              <Link to="/" aria-label="نور الفرقان — الرئيسية" className="flex items-center gap-2">
                 <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="w-9 h-9 shrink-0" />
                 <span className="font-arabic font-bold text-base text-foreground">نور الفرقان</span>
               </Link>
@@ -99,7 +99,7 @@ const Header = () => {
         {/* DESKTOP */}
         <div className="hidden md:flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
-            <Link to="/" className="flex items-center gap-3 group">
+            <Link to="/" aria-label="نور الفرقان — الرئيسية" className="flex items-center gap-3 group">
               <img src="/icons/app-192.png" alt="شعار نور الفرقان" width={192} height={192} className="w-11 h-11 shrink-0" />
               <span className="font-arabic font-bold text-xl text-foreground">نور الفرقان</span>
             </Link>

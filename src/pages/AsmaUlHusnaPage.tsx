@@ -153,7 +153,7 @@ const AsmaUlHusnaPage = () => {
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); toggle(n.favoriteId ?? n.number); }}
-                    className="absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
+                    className="absolute top-1 left-1 w-11 h-11 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
                     aria-label="مفضلة"
                   >
                     <Heart className={cn("w-4 h-4", fav ? "fill-rose-500 text-rose-500" : "text-muted-foreground")} />

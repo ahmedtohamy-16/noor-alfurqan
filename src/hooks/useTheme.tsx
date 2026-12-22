@@ -13,16 +13,15 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "light";
-    const stored = localStorage.getItem("theme");
-    if (stored === "dark" || stored === "light") return stored;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
+  const [theme, setThemeState] = useState<Theme>("light");
   const { user } = useAuth();
-
-  const [savedTheme, saveTheme] = useSyncedState<Theme>("preferences", "theme", theme, "theme.synced");
-  useEffect(() => { setThemeState(savedTheme); }, [savedTheme]);
+  const [savedTheme, saveTheme] = useSyncedState<Theme>("preferences", "theme", "light", "theme.synced");
+  useEffect(() => {
+    const stored = localStorage.getItem("theme");
+    const preferred = stored === "dark" || stored === "light" ? stored : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    if (!localStorage.getItem("theme.synced")) saveTheme(preferred);
+    setThemeState(savedTheme);
+  }, [savedTheme, saveTheme]);
   const saveThemeToDB = (newTheme: Theme) => saveTheme(newTheme);
 
   useEffect(() => {

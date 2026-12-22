@@ -4,10 +4,13 @@ import { hadithBooks, type Hadith } from "@/data/hadithBooks";
 import { hasVerifiedHadithContent } from "@/lib/hadithContent";
 
 const STORAGE_KEY = "hadith_of_the_day_v2";
+import { dailyHadithSeed } from "@/lib/hadithDisplayRules";
+import { usePinnedHadith } from "./usePinnedHadith";
 
 // Deterministic hadith of the day based on the calendar date (YYYY-MM-DD).
 export const useHadithOfTheDay = () => {
   const { fetchHadiths } = useHadith();
+  const { pinnedHadith, isLoading: pinLoading } = usePinnedHadith();
   const [hadith, setHadith] = useState<Hadith | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -33,7 +36,7 @@ export const useHadithOfTheDay = () => {
     setError(false);
     (async () => {
       try {
-        const seed = todayKey.split("-").reduce((a, b) => a + parseInt(b, 10), 0);
+        const seed = dailyHadithSeed(todayKey);
         const book = hadithBooks[seed % hadithBooks.length];
         const totalSafe = Math.max(1, Math.min(book.totalHadiths, 5000));
         const targetIndex = seed % totalSafe;
@@ -66,5 +69,5 @@ export const useHadithOfTheDay = () => {
     };
   }, [fetchHadiths, attempt]);
 
-  return { hadith, loading, error, retry: () => setAttempt((a) => a + 1) };
+  return { hadith: pinnedHadith || hadith, loading: loading || pinLoading, error, retry: () => setAttempt((a) => a + 1) };
 };

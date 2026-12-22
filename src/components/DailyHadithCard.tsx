@@ -5,6 +5,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useHadith } from '@/hooks/useHadith';
+import { useHadithOfTheDay } from '@/hooks/useHadithOfTheDay';
+import { hadithPreview } from '@/lib/hadithDisplayRules';
 import { usePinnedHadith } from '@/hooks/usePinnedHadith';
 import { hadithBooks, getBookById } from '@/data/hadithBooks';
 import { 
@@ -30,7 +32,8 @@ import HadithShareDialog from './HadithShareDialog';
 const MAX_TEXT_LENGTH = 200;
 
 const DailyHadithCard = () => {
-  const { getRandomHadith, loading } = useHadith();
+  const { getRandomHadith } = useHadith();
+  const { hadith: dailyHadith, loading: dailyLoading } = useHadithOfTheDay();
   const { pinnedHadith, pinHadith, unpinHadith, isPinned, isLoading: isPinnedLoading } = usePinnedHadith();
   const [currentHadith, setCurrentHadith] = useState<any>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -40,22 +43,9 @@ const DailyHadithCard = () => {
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (!isPinnedLoading) {
-      if (pinnedHadith) {
-        setCurrentHadith(pinnedHadith);
-        setInitialLoading(false);
-      } else {
-        loadHadith();
-      }
-    }
-  }, [isPinnedLoading, pinnedHadith]);
-
-  const loadHadith = async () => {
-    setInitialLoading(true);
-    const hadith = await getRandomHadith();
-    setCurrentHadith(hadith);
-    setInitialLoading(false);
-  };
+    setCurrentHadith(pinnedHadith || dailyHadith);
+    setInitialLoading(dailyLoading || isPinnedLoading);
+  }, [dailyHadith, dailyLoading, isPinnedLoading, pinnedHadith]);
 
   const handleRefresh = async () => {
     // If hadith is pinned, ask before refresh
@@ -124,7 +114,7 @@ const DailyHadithCard = () => {
 
   const isLongText = currentHadith?.text?.length > MAX_TEXT_LENGTH;
   const displayText = isLongText && !isExpanded 
-    ? currentHadith.text.slice(0, MAX_TEXT_LENGTH) + '...'
+    ? hadithPreview(currentHadith.text, MAX_TEXT_LENGTH)
     : currentHadith?.text;
 
   if (initialLoading && !currentHadith) {
@@ -159,7 +149,7 @@ const DailyHadithCard = () => {
         
         <div className={cn("relative p-6", isPinned(currentHadith) && "pt-10")}>
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg">
                 <Sparkles className="w-6 h-6 text-primary-foreground" />
@@ -178,7 +168,7 @@ const DailyHadithCard = () => {
                 variant="ghost"
                 size="icon"
                 onClick={handlePin}
-                className={cn("h-9 w-9", isPinned(currentHadith) && "text-accent")}
+                className={cn("h-11 w-11", isPinned(currentHadith) && "text-accent")}
                 title={isPinned(currentHadith) ? "إلغاء التثبيت" : "تثبيت لهذا اليوم"}
               >
                 {isPinned(currentHadith) ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
@@ -188,7 +178,7 @@ const DailyHadithCard = () => {
                 size="icon"
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="h-9 w-9"
+                className="h-11 w-11"
                 title="حديث جديد"
               >
                 <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -197,7 +187,7 @@ const DailyHadithCard = () => {
                 variant="ghost"
                 size="icon"
                 onClick={handleCopy}
-                className="h-9 w-9"
+                className="h-11 w-11"
                 title="نسخ"
               >
                 {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
@@ -206,7 +196,7 @@ const DailyHadithCard = () => {
                 variant="ghost"
                 size="icon"
                 onClick={handleShare}
-                className="h-9 w-9"
+                className="h-11 w-11"
                 title="مشاركة"
               >
                 <Share2 className="w-4 h-4" />
@@ -216,7 +206,7 @@ const DailyHadithCard = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setShareDialogOpen(true)}
-                className="h-9 w-9"
+                className="h-11 w-11"
                 title="مشاركة كصورة"
               >
                 <Image className="w-4 h-4" />
@@ -228,14 +218,14 @@ const DailyHadithCard = () => {
           {currentHadith && (
             <div className="space-y-4">
               <div className="relative">
-                <Quote aria-hidden="true" className="absolute -right-2 top-0 w-10 h-10 text-primary/10" />
+
                 <p className={cn(
                   "quran-text text-lg md:text-xl leading-loose pr-6 text-foreground transition-all duration-300",
-                  !isExpanded && isLongText && "line-clamp-4"
+                  false
                 )}>
                   {displayText}
                 </p>
-                <Quote aria-hidden="true" className="absolute -left-2 bottom-0 w-10 h-10 text-primary/10 rotate-180" />
+
               </div>
 
               {/* Read More Button */}
@@ -244,7 +234,7 @@ const DailyHadithCard = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="gap-2 text-primary hover:text-primary/80 mx-auto flex"
+                  className="gap-2 min-h-11 text-primary hover:text-primary/80 mx-auto flex"
                 >
                   {isExpanded ? (
                     <>

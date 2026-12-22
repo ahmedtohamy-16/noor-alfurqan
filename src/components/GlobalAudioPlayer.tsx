@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -78,6 +78,16 @@ const GlobalAudioPlayer = () => {
   const [downloadType, setDownloadType] = useState<'surah' | 'ayah'>('surah');
   const [downloadAyahNumber, setDownloadAyahNumber] = useState<number | null>(null);
 
+  const miniBarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = miniBarRef.current;
+    const update = () => document.body.style.setProperty('--noor-player-height', bar ? `${bar.getBoundingClientRect().height}px` : '0px');
+    update();
+    const observer = new ResizeObserver(update);
+    if (bar) observer.observe(bar);
+    return () => { observer.disconnect(); document.body.style.removeProperty('--noor-player-height'); };
+  }, [isVisible, isExpanded]);
+
   if (!isVisible || !currentSurah) return null;
 
   const currentAyah = currentSurah.ayahs[currentAyahIndex];
@@ -109,20 +119,15 @@ const GlobalAudioPlayer = () => {
       {/* MINI BAR (collapsed) — ultra-slim, non-intrusive */}
       {!isExpanded && (
         <div
+          ref={miniBarRef} role="region" aria-label="مشغل التلاوة"
           dir="rtl"
           className="fixed left-0 right-0 bottom-16 md:bottom-0 z-30 arabic-ui pointer-events-none"
         >
-          {/* Expand handle */}
-          <button
-            onClick={() => setExpanded(true)}
-            aria-label="فتح المشغل"
-            className="pointer-events-auto absolute -top-11 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground rounded-full h-10 min-w-[44px] px-4 gap-1.5 text-sm font-semibold shadow-lg border-2 border-background flex items-center justify-center hover:bg-primary/90 transition-all"
-          >
-            <ChevronUp className="w-4 h-4" />
-            <span>فتح المشغل</span>
-          </button>
-
-          <div className="pointer-events-auto mx-auto max-w-2xl bg-card/90 backdrop-blur-xl border-t border-border/60 shadow-lg">
+          <div className="pointer-events-auto mx-auto max-w-2xl bg-card border-t border-border shadow-lg">
+            <button onClick={() => setExpanded(true)} aria-label="فتح المشغل"
+              className="w-full min-h-11 bg-muted text-foreground flex items-center justify-center gap-2 text-sm font-semibold">
+              <ChevronUp className="w-4 h-4" /><span>فتح المشغل</span>
+            </button>
             {/* Thin top progress line */}
             <div className="h-0.5 w-full bg-muted/40 relative overflow-hidden">
               <div
@@ -131,11 +136,11 @@ const GlobalAudioPlayer = () => {
               />
             </div>
 
-            <div className="flex items-center gap-2 px-3 py-1.5">
+            <div className="flex items-center gap-2 px-3 py-3">
               <button
                 onClick={close}
                 aria-label="إغلاق"
-                className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground"
+                className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -144,7 +149,7 @@ const GlobalAudioPlayer = () => {
                 onClick={togglePlayPause}
                 aria-label={isPlaying ? 'إيقاف' : 'تشغيل'}
                 disabled={isLoading}
-                className="shrink-0 w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm active:scale-95 transition-transform"
+                className="shrink-0 w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm active:scale-95 transition-transform"
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -156,7 +161,7 @@ const GlobalAudioPlayer = () => {
               </button>
 
               <div className="flex-1 min-w-0 leading-tight">
-                <p className="text-[10px] text-primary font-semibold leading-none mb-0.5">
+                <p className="text-xs text-primary font-semibold leading-relaxed mb-1">
                   {error ? 'تعذّر التشغيل' : isLoading ? 'جاري التحميل…' : isPlaying ? 'يُشغَّل الآن' : 'متوقف مؤقتًا'}
                 </p>
                 <p className="text-xs font-semibold text-foreground truncate">
@@ -165,7 +170,7 @@ const GlobalAudioPlayer = () => {
                     · آية {currentAyah ? toArabic(currentAyah.numberInSurah) : '١'}
                   </span>
                 </p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate leading-relaxed">
                   {selectedReciter.nameArabic}
                 </p>
               </div>
@@ -174,7 +179,7 @@ const GlobalAudioPlayer = () => {
                 onClick={next}
                 disabled={currentAyahIndex >= currentSurah.ayahs.length - 1}
                 aria-label="التالي"
-                className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground disabled:opacity-30"
+                className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground disabled:opacity-30"
               >
                 <SkipBack className="w-3.5 h-3.5" />
               </button>
