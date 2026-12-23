@@ -1,3 +1,4 @@
+import { hadithPreview } from "@/lib/hadithDisplayRules";
 import { useState } from 'react';
 import { 
   Copy, 
@@ -58,7 +59,7 @@ const HadithCard = ({
   const MAX_PREVIEW_LENGTH = 350;
   const shouldTruncate = hadith.text.length > MAX_PREVIEW_LENGTH;
   const displayText = shouldTruncate && !isExpanded 
-    ? hadith.text.substring(0, MAX_PREVIEW_LENGTH) + '...' 
+    ? hadithPreview(hadith.text, MAX_PREVIEW_LENGTH)
     : hadith.text;
 
   const getFontClass = () => {
@@ -190,7 +191,7 @@ const HadithCard = ({
       {/* Hadith text with decorative quote */}
       <div className="relative p-6 pt-5">
         {/* Decorative quote icon */}
-        <Quote className="absolute top-4 right-4 w-10 h-10 text-primary/10 rotate-180" />
+
         
         <p 
           className={cn(
@@ -205,7 +206,7 @@ const HadithCard = ({
         {shouldTruncate && (
           <button 
             onClick={() => setIsExpanded(!isExpanded)}
-            className="mt-4 text-sm text-primary hover:text-primary/80 font-medium flex items-center gap-1.5 transition-colors"
+            className="min-h-11 px-2 mt-4 text-sm text-primary hover:text-primary/80 font-medium flex items-center gap-1.5 transition-colors"
           >
             {isExpanded ? 'عرض أقل' : 'قراءة المزيد'}
           </button>

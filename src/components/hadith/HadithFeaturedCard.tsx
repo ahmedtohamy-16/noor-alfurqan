@@ -1,3 +1,4 @@
+import { hadithPreview } from "@/lib/hadithDisplayRules";
 import { 
   Sparkles, 
   RefreshCw, 
@@ -110,8 +111,6 @@ const HadithFeaturedCard = ({
             {/* Hadith text container */}
             <div className="relative bg-card/80 backdrop-blur-sm rounded-2xl p-6 border border-border/50 shadow-inner">
               {/* Large decorative quotes */}
-              <Quote className="absolute top-4 right-4 w-12 h-12 text-accent/20 rotate-180" />
-              <Quote className="absolute bottom-4 left-4 w-12 h-12 text-accent/20" />
               
               <p 
                 className={cn(
@@ -120,7 +119,7 @@ const HadithFeaturedCard = ({
                 )}
                 style={{ fontSize: `${fontSize + 2}px` }}
               >
-                {hadith.text.length > 500 ? hadith.text.substring(0, 500) + '...' : hadith.text}
+                {hadithPreview(hadith.text, 500)}
               </p>
             </div>
 

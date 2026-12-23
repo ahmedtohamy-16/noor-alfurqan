@@ -169,7 +169,7 @@ const HadithDetailsSheet = ({ open, onOpenChange, hadith }: Props) => {
                       )}
                     </div>
                     <p
-                      className="text-sm leading-relaxed line-clamp-3"
+                      className="text-sm leading-relaxed"
                       style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
                     >
                       {h.text}

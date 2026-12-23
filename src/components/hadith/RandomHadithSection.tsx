@@ -85,9 +85,6 @@ const RandomHadithSection = ({
             {/* Hadith text with decorative styling */}
             <div className="relative bg-gradient-to-br from-card to-muted/30 rounded-2xl p-6 shadow-inner border">
               {/* Decorative quote marks */}
-              <div className="absolute top-3 right-4 text-6xl text-accent/20 font-serif leading-none">
-                "
-              </div>
               <p 
                 className={cn(
                   "leading-[2.2] text-foreground pt-6",
@@ -97,9 +94,6 @@ const RandomHadithSection = ({
               >
                 {hadith.text}
               </p>
-              <div className="absolute bottom-3 left-4 text-6xl text-accent/20 font-serif leading-none rotate-180">
-                "
-              </div>
             </div>
 
             {/* Footer with metadata and actions */}

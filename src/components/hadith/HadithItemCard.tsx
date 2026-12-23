@@ -1,3 +1,4 @@
+import { hadithPreview } from "@/lib/hadithDisplayRules";
 import { useState } from 'react';
 import { Copy, Check, Share2, Heart, Eye, Image, MoreHorizontal } from 'lucide-react';
 import { Card } from '@/components/ui/card';
@@ -47,7 +48,7 @@ const HadithItemCard = ({
   const MAX_PREVIEW_LENGTH = 300;
   const shouldTruncate = hadith.text.length > MAX_PREVIEW_LENGTH;
   const displayText = shouldTruncate && !isExpanded 
-    ? hadith.text.substring(0, MAX_PREVIEW_LENGTH) + '...' 
+    ? hadithPreview(hadith.text, MAX_PREVIEW_LENGTH)
     : hadith.text;
 
   // Get font class based on fontFamily
@@ -173,7 +174,7 @@ const HadithItemCard = ({
         {shouldTruncate && (
           <button 
             onClick={() => setIsExpanded(!isExpanded)}
-            className="mt-2 text-sm text-primary hover:underline font-medium"
+            className="min-h-11 px-2 mt-2 text-sm text-primary hover:underline font-medium"
           >
             {isExpanded ? 'عرض أقل' : 'قراءة المزيد'}
           </button>

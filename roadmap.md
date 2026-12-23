@@ -104,12 +104,15 @@
 - [ ] Closed-app Node.js delivery — not activated: owner rejects additional hosting; local open-app delivery works
 
 - [x] Owner rejected Railway/any additional hosting: retain local notifications while app is open; do not connect external infrastructure
-- [x] Google indexing report reviewed (6.03K not indexed / 943 indexed): live site serves index/follow + self canonicals on public pages, noindex only on private/search/404; www and lovable.app copies canonicalize to nooralfurqan.app; no code fault found. Per-URL lists are not readable from here (Search Console property not linked to the project)
+- [x] Google indexing report reviewed (6.03K not indexed / 943 indexed): live site serves index/follow + self canonicals on public pages, noindex only on private/search/404; www and lovable.app copies canonicalize to nooralfurqan.app; no code fault found. Per-URL lists are not readable from here (December 23: connection is linked; API does not expose exclusion example lists)
 
 - [x] Live home, Quran, surah 18 and ayah 18:12 return index/follow with no X-Robots-Tag; screenshot-specific Google URLs remain unknown
 
 ## December 22 audit
 - [ ] Review selected sc-domain:nooralfurqan.app Search Console; exclusion example exports await owner (API lacks report lists)
-- [ ] Fix dark contrast, font slider direction, daily hadith consistency/preview, player overlap
-- [ ] Fix four page titles, three legacy story redirects, hydration mismatch and accessibility labels/targets, Pro typo
-- [ ] Verify mobile/desktop light/dark and rule tests
+- [x] Fix dark contrast, font slider direction, daily hadith consistency/preview, player overlap
+- [x] Fix four page titles, three legacy story redirects, hydration mismatch and accessibility labels/targets, Pro typo
+- [x] Verify 384px/1280px light/dark, whole-word rules, daily consistency/reload, player expand/collapse; no hydration errors
+
+- [x] Read selected Domain property: home and Quran indexed; ayah 18:12/settings unknown; www last crawled August 18 with 4xx, currently HTTP 200; sitemap.xml has zero errors
+- [ ] Remove erroneous homepage-as-sitemap entry — review-only external finding; awaiting approval, correct sitemap preserved

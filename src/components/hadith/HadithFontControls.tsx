@@ -82,13 +82,15 @@ const HadithFontControls = ({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 shrink-0"
+                className="h-11 w-11 shrink-0"
+                aria-label="تصغير الخط"
                 onClick={() => onFontSizeChange(Math.max(14, fontSize - 2))}
                 disabled={fontSize <= 14}
               >
                 <Minus className="w-4 h-4" />
               </Button>
               <Slider
+                dir="rtl" aria-label="حجم الخط"
                 value={[fontSize]}
                 min={14}
                 max={36}
@@ -99,7 +101,8 @@ const HadithFontControls = ({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 shrink-0"
+                className="h-11 w-11 shrink-0"
+                aria-label="تكبير الخط"
                 onClick={() => onFontSizeChange(Math.min(36, fontSize + 2))}
                 disabled={fontSize >= 36}
               >
