@@ -245,8 +245,13 @@ service cloud.firestore {
     // ============================================
     
     match /khatmahs/{khatmahId} {
-      // Participants and creator can read
-      allow read: if isAuthenticated();
+      // Only the creator and current members can open a group; leaving ends access
+      allow get: if isAuthenticated() &&
+        (resource.data.created_by == request.auth.uid || isKhatmahMember(khatmahId));
+
+      // Listing is limited to groups the caller created (query on created_by)
+      allow list: if isAuthenticated() &&
+        resource.data.created_by == request.auth.uid;
       
       // Authenticated users can create
       allow create: if isAuthenticated() && 
@@ -267,6 +272,18 @@ service cloud.firestore {
     function isKhatmahCreator(khatmahId) {
       return isAuthenticated() &&
         get(/databases/$(database)/documents/khatmahs/$(khatmahId)).data.created_by == request.auth.uid;
+    }
+
+    // Invite code -> group id lookup. Single-document reads only, so codes
+    // cannot be enumerated and group records stay private to members.
+    match /khatmah_invites/{code} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create, update: if isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['khatmah_id', 'updatedAt']) &&
+        isKhatmahCreator(request.resource.data.khatmah_id) &&
+        get(/databases/$(database)/documents/khatmahs/$(request.resource.data.khatmah_id)).data.invite_code == code;
+      allow delete: if isKhatmahCreator(resource.data.khatmah_id);
     }
 
     match /khatmah_participants/{participantId} {

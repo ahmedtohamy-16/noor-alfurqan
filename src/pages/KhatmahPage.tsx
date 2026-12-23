@@ -85,6 +85,18 @@ const KhatmahPage = () => {
         "desc"
       );
       
+      // Keep the invite lookup in place for groups created before it existed.
+      for (const created of createdKhatmahs) {
+        const marker = `khatmah-invite-synced:${created.id}`;
+        if (!created.invite_code || localStorage.getItem(marker)) continue;
+        try {
+          await firestoreSet(COLLECTIONS.KHATMAH_INVITES, created.invite_code, { khatmah_id: created.id }, false);
+          localStorage.setItem(marker, "1");
+        } catch {
+          // Retried on the next visit; the list itself must still load.
+        }
+      }
+
       // Get khatmahs user is participating in
       const participations = await firestoreQuery<Participant>(
         COLLECTIONS.KHATMAH_PARTICIPANTS,
@@ -130,6 +142,8 @@ const KhatmahPage = () => {
         is_completed: false,
       }, false);
 
+      await firestoreSet(COLLECTIONS.KHATMAH_INVITES, inviteCode, { khatmah_id: khatmahId }, false);
+
       return { id: khatmahId, invite_code: inviteCode };
     },
     onSuccess: () => {
@@ -149,17 +163,16 @@ const KhatmahPage = () => {
     mutationFn: async (code: string) => {
       if (!user) throw new Error("User not authenticated");
       
-      // Find khatmah by invite code
-      const khatmahs = await firestoreQuery<Khatmah>(
-        COLLECTIONS.KHATMAHS,
-        [{ field: "invite_code", op: "==", value: code.toUpperCase() }]
-      );
-      
-      if (khatmahs.length === 0) {
+      // Resolve the invite code to a group id; group records are readable by members only.
+      const normalizedCode = code.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,12}$/.test(normalizedCode)) {
         throw new Error("كود الدعوة غير صحيح");
       }
-      
-      const khatmah = khatmahs[0];
+      const invite = await firestoreGet<{ khatmah_id: string }>(COLLECTIONS.KHATMAH_INVITES, normalizedCode);
+      if (!invite?.khatmah_id) {
+        throw new Error("كود الدعوة غير صحيح");
+      }
+      const khatmah = { id: invite.khatmah_id };
       
       // Membership uses a deterministic doc id so access rules can verify it.
       const participationId = `${khatmah.id}_${user.uid}`;

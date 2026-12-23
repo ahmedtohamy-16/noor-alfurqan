@@ -98,6 +98,7 @@ export const COLLECTIONS = {
   DAILY_WIRD: "daily_wird",
   KHATMAHS: "khatmahs",
   KHATMAH_PARTICIPANTS: "khatmah_participants",
+  KHATMAH_INVITES: "khatmah_invites",
   NOTIFICATION_HISTORY: "notification_history",
   USER_READING_SETTINGS: "user_reading_settings",
   USER_AZKAR_PROGRESS: "user_azkar_progress",
