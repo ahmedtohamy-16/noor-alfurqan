@@ -172,6 +172,43 @@ export type Database = {
           },
         ]
       }
+      offering_settings: {
+        Row: {
+          created_at: string
+          discount_percent: number
+          home_sections: string[]
+          id: boolean
+          monthly_price: number
+          pro_features: string[]
+          pro_visible: boolean
+          updated_at: string
+          yearly_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          discount_percent?: number
+          home_sections?: string[]
+          id?: boolean
+          monthly_price?: number
+          pro_features?: string[]
+          pro_visible?: boolean
+          updated_at?: string
+          yearly_price?: number
+        }
+        Update: {
+          created_at?: string
+          discount_percent?: number
+          home_sections?: string[]
+          id?: boolean
+          monthly_price?: number
+          pro_features?: string[]
+          pro_visible?: boolean
+          updated_at?: string
+          yearly_price?: number
+        }
+        Relationships: []
+      }
       page_analytics: {
         Row: {
           day: string
@@ -781,6 +818,7 @@ export type Database = {
         Args: { ep: string; uid: string }
         Returns: boolean
       }
+      save_offering_settings: { Args: { settings: Json }; Returns: undefined }
       set_account_country: { Args: { code: string }; Returns: undefined }
       support_action: {
         Args: { action: string; payload?: Json }

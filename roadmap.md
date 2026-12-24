@@ -116,3 +116,7 @@
 
 - [x] Read selected Domain property: home and Quran indexed; ayah 18:12/settings unknown; www last crawled August 18 with 4xx, currently HTTP 200; sitemap.xml has zero errors
 - [ ] Remove erroneous homepage-as-sitemap entry — review-only external finding; awaiting approval, correct sitemap preserved
+
+## Admin offering controls
+- [x] Add secure saved controls for home shortcuts, Pro visibility, benefits, prices and discount
+- [x] Keep Pro subscription closed; verify public display on mobile/desktop, validation and editor interactions (no admin account used)

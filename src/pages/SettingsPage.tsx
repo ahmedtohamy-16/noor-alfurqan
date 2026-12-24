@@ -1,3 +1,4 @@
+import { useOfferingSettings } from "@/hooks/useOfferingSettings";
 import { ArrowRight, Moon, Sun, LogOut, User, Clock, Shield, Bell, Sunrise, Type, Headphones, Palette, Info, Settings, Save, RotateCcw, Loader2, Check } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ const fontOptions = [
 ];
 
 const SettingsPage = () => {
+  const {settings:offering} = useOfferingSettings();
   const { theme: savedTheme, setTheme } = useTheme();
   const { user, signOut, isAdmin, isSupportAgent } = useAuth();
   const { settings: savedSettings, updateSettings: persistSettings, isLoading } = useUserSettings();
@@ -123,7 +125,7 @@ const SettingsPage = () => {
           <CountryPreference />
 
           {/* ====== Pro CTA ====== */}
-          <Link to="/pro" className="block group">
+          {offering.pro_visible && <Link to="/pro" className="block group">
             <Card
               className="p-5 bg-card text-card-foreground relative overflow-hidden border-primary/30 group-hover:border-primary transition-colors"
             >
@@ -139,7 +141,7 @@ const SettingsPage = () => {
                 </div>
               </div>
             </Card>
-          </Link>
+          </Link>}
 
           
           {/* ====== المظهر والعرض ====== */}

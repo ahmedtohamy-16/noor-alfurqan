@@ -34,6 +34,8 @@ import { useReadingProgress } from "@/hooks/useReadingProgress";
 import { useAuth } from "@/hooks/useAuth";
 import { getOrCreateGuestId } from "@/services/guestIdentityService";
 import { cn } from "@/lib/utils";
+import { useOfferingSettings } from "@/hooks/useOfferingSettings";
+import { displayedSections } from "@/lib/offeringRules";
 
 const Index = () => {
   const { lastRead } = useReadingProgress();
@@ -78,6 +80,7 @@ const HOME_SERVICES_COLLAPSED = 8;
 
 /* ===================== ISLAMIC MODE ===================== */
 const IslamicHome = ({ lastRead }: { lastRead: any }) => {
+  const { settings } = useOfferingSettings();
   const services = [
     { icon: Book, titleAr: "القرآن", link: "/quran", color: "bg-primary/10 text-primary" },
     { icon: Clock, titleAr: "الصلاة", link: "/prayer-times", color: "bg-success/10 text-success" },
@@ -98,7 +101,8 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
   ];
 
   const [showAll, setShowAll] = useState(false);
-  const visibleServices = showAll ? services : services.slice(0, HOME_SERVICES_COLLAPSED);
+  const enabledServices = displayedSections(services, settings);
+  const visibleServices = showAll ? enabledServices : enabledServices.slice(0, HOME_SERVICES_COLLAPSED);
 
   return (
     <div className="space-y-5 animate-[fade-in_0.3s_ease-out]">
@@ -143,12 +147,12 @@ const IslamicHome = ({ lastRead }: { lastRead: any }) => {
             </Link>
           ))}
         </div>
-        <div className="mt-3 flex justify-center">
+        {enabledServices.length > HOME_SERVICES_COLLAPSED && <div className="mt-3 flex justify-center">
           <Button variant="outline" size="sm" className="gap-1 rounded-full" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
             {showAll ? "عرض أقل" : "عرض المزيد"}
             <ChevronDown className={cn("h-4 w-4 transition-transform", showAll && "rotate-180")} />
           </Button>
-        </div>
+        </div>}
       </section>
 
       {/* Verse of the Day */}

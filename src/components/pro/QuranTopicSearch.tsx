@@ -1,3 +1,4 @@
+import { useOfferingSettings } from "@/hooks/useOfferingSettings";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ArrowLeft, Loader2, Search, Sparkles, Square } from "lucide-react";
@@ -13,6 +14,7 @@ interface Suggestion { surah: number; ayah: number; text: string; name: string }
 
 export default function QuranTopicSearch() {
   const { user } = useAuth();
+  const { settings } = useOfferingSettings();
   const [question, setQuestion] = useState("");
   const [access, setAccess] = useState<"checking" | "paid" | "locked" | "error">("checking");
   const [busy, setBusy] = useState(false);
@@ -94,6 +96,7 @@ export default function QuranTopicSearch() {
   };
 
   // Non-subscribers see a single compact Pro strip so the surah list stays the focus.
+  if (!settings.pro_visible || !settings.pro_features.includes("quran_ai")) return null;
   if (access !== "paid") {
     return (
       <Link
