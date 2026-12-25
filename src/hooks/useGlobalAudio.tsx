@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from 'react';
-import { getVerifiedReciters, getAyahAudioUrl, DEFAULT_RECITER_ID, type Reciter } from '@/data/reciters';
+import { getReciterById, getVerifiedReciters, getAyahAudioUrl, DEFAULT_RECITER_ID, type Reciter } from '@/data/reciters';
 import { toast } from 'sonner';
 import { surahs } from '@/data/surahs';
 import { getAyahsBySurahAsync } from '@/data/quranAyats';
@@ -96,12 +96,14 @@ export const GlobalAudioProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(80);
-  const [playbackRate, setPlaybackRateState] = useState<number>(() => {
-    const n = Number(typeof window !== 'undefined' ? localStorage.getItem('quranPlaybackRate') : 1);
-    return [0.75, 1, 1.25, 1.5, 2].includes(n) ? n : 1;
-  });
+  const [playbackRate, setPlaybackRateState] = useState<number>(1);
   const [isMuted, setIsMuted] = useState(false);
-  const [selectedReciter, setSelectedReciter] = useState<Reciter>(getInitialReciter);
+  const [selectedReciter, setSelectedReciter] = useState<Reciter>(() => getReciterById(DEFAULT_RECITER_ID) ?? getVerifiedReciters()[0]);
+  useEffect(() => {
+    setSelectedReciter(getInitialReciter());
+    const rate = Number(localStorage.getItem('quranPlaybackRate') || 1);
+    if ([0.75, 1, 1.25, 1.5, 2].includes(rate)) setPlaybackRateState(rate);
+  }, []);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [repeatMode, setRepeatModeState] = useState<RepeatMode>('none');

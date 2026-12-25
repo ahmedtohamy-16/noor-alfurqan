@@ -56,11 +56,12 @@ const FavoritesPage = () => {
               لا توجد آيات مفضلة
             </h2>
             <p className="text-muted-foreground mb-6">
-              اضغط على أيقونة القلب عند أي آية لإضافتها للمفضلة
+              اضغط على الآية وافتح قائمتها لإضافتها للمفضلة
             </p>
-            <Link to="/">
-              <Button>تصفح السور</Button>
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button asChild><Link to="/quran">تصفح السور</Link></Button>
+              {!user && <Button asChild variant="outline"><Link to="/auth?mode=login&next=%2Ffavorites">تسجيل الدخول لمزامنة المفضلة</Link></Button>}
+            </div>
           </div>
         ) : (
           <div className="max-w-2xl mx-auto space-y-4">

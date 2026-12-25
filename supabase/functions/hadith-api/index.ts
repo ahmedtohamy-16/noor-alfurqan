@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import Papa from "npm:papaparse@5.5.3";
+import { csvRows } from "../_shared/hadithStream.ts";
 import { mapHadithRows, HADITH_CONTENT_VERSION } from "../_shared/hadithRows.ts";
 
 const corsHeaders = {
@@ -58,29 +58,32 @@ const bookMappings: Record<string, { folder: string; fileWithDiacritics: string;
   }
 };
 
-// Standards-compliant parsing preserves quoted punctuation and embedded newlines.
-async function loadBook(bookId: string, withDiacritics = true) {
+// Scan incrementally; only the requested page or matching rows are mapped and retained.
+async function* loadRows(bookId: string) {
   const mapping = bookMappings[bookId];
   if (!mapping) throw new Error(`Unknown book: ${bookId}`);
-  const file = withDiacritics ? mapping.fileWithDiacritics : mapping.fileWithoutDiacritics;
-  const response = await fetch(`${GITHUB_RAW_BASE}/${mapping.folder}/${file}`, { headers: { Accept: "text/csv" } });
-  if (!response.ok) throw new Error(`Failed to fetch: ${response.status}`);
-  const parsed = Papa.parse<string[]>(await response.text(), { delimiter: ",", skipEmptyLines: true });
-  if (parsed.errors.some(error => error.type === "Quotes")) throw new Error("Malformed hadith source");
-  return mapHadithRows(parsed.data, bookId);
+  const response = await fetch(`${GITHUB_RAW_BASE}/${mapping.folder}/${mapping.fileWithDiacritics}`, { headers: { Accept: "text/csv" } });
+  if (!response.ok || !response.body) throw new Error(`Failed to fetch: ${response.status}`);
+  for await (const row of csvRows(response.body)) {
+    const number = Number(row[0]?.replace(/^\uFEFF/, "").trim());
+    if (Number.isSafeInteger(number) && number > 0 && row[1]?.trim()) yield row;
+  }
 }
-
 async function fetchHadiths(bookId: string, start: number, limit: number) {
-  const all = await loadBook(bookId);
-  const end = Math.min(start + limit, all.length);
-  return { hadiths: all.slice(start, end), total: all.length, page: Math.floor(start / limit) + 1, hasMore: end < all.length, contentVersion: HADITH_CONTENT_VERSION };
+  let total = 0; const hadiths = [];
+  for await (const row of loadRows(bookId)) {
+    if (total >= start && total < start + limit) hadiths.push(...mapHadithRows([row], bookId));
+    total++;
+  }
+  return { hadiths, total, page: Math.floor(start / limit) + 1, hasMore: start + limit < total, contentVersion: HADITH_CONTENT_VERSION };
 }
-
 const normalizeSearch = (value: string) => value.replace(/[\u064B-\u065F\u0670\u200f]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim().toLowerCase();
 async function searchHadiths(bookId: string, query: string, limit: number) {
-  const all = await loadBook(bookId);
-  const terms = normalizeSearch(query).split(" ").filter(Boolean);
-  const results = all.filter(hadith => terms.every(term => normalizeSearch(hadith.text).includes(term))).slice(0, limit);
+  const terms = normalizeSearch(query).split(" ").filter(Boolean); const results = [];
+  for await (const row of loadRows(bookId)) {
+    if (terms.every(term => normalizeSearch(row[1] || '').includes(term))) results.push(...mapHadithRows([row], bookId));
+    if (results.length >= limit) break;
+  }
   return { results, total: results.length, query, contentVersion: HADITH_CONTENT_VERSION };
 }
 
@@ -115,8 +118,12 @@ serve(async (req) => {
       
       case 'lookup': {
         const numbers = new Set((url.searchParams.get('numbers') || '').split(',').map(Number));
-        const all = await loadBook(bookId);
-        data = { hadiths: all.filter(hadith => numbers.has(hadith.hadithNumber)), contentVersion: HADITH_CONTENT_VERSION };
+        const hadiths = [];
+        for await (const row of loadRows(bookId)) {
+          if (numbers.has(Number(row[0]))) hadiths.push(...mapHadithRows([row], bookId));
+          if (hadiths.length >= numbers.size) break;
+        }
+        data = { hadiths, contentVersion: HADITH_CONTENT_VERSION };
         break;
       }
 
@@ -132,7 +139,7 @@ serve(async (req) => {
     }
 
     return new Response(JSON.stringify(data), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
     });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';

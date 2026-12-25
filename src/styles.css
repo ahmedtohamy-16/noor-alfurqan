@@ -57,7 +57,7 @@
 /* Note: Fonts are loaded non-blocking in index.html */
 
 @layer base {
-  :root {
+  :root, .light-preview {
     --share-brass: 44 35% 65%;
     --share-silver: 210 18% 78%;
     --share-sage: 144 25% 70%;

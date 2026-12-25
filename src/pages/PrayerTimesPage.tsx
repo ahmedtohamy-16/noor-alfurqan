@@ -68,7 +68,7 @@ const monthNames = ["يناير","فبراير","مارس","أبريل","ماي�
 const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initialNow }: { linkedCity?: LinkCity; explicitCity?: boolean; initialDays?: PrayerDay[]; initialNow?: number }) => {
   const navigate = useNavigate();
   const { settings: savedSettings, updateSettings, updateLocation, autoDetectLocation } = useUserSettings();
-  const useLink = !!linkedCity && (explicitCity || !hasLocationCoordinates(savedSettings.latitude, savedSettings.longitude));
+  const useLink = !!linkedCity && explicitCity;
   const settings = useLink && linkedCity ? { ...savedSettings, latitude: linkedCity.latitude, longitude: linkedCity.longitude, city_name: linkedCity.name, country_code: linkedCity.country, timezone: linkedCity.timeZone, prayer_method: linkedCity.method } : savedSettings;
   const { theme } = useTheme();
   const { playAdhan, previewAdhan, getAdhanUrl, stopAdhan } = useAdhanAudio();
@@ -107,7 +107,7 @@ const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initia
 
 
   useEffect(() => {
-    if (!hasLocation) setIsLocationModalOpen(true);
+    // Keep manual choice available without opening a modal automatically.
   }, [hasLocation]);
 
   // In-app adhan + reminder scheduler
@@ -302,7 +302,7 @@ const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initia
 
         {/* Location card — two states */}
         {hasLocation ? (
-          <div className={cn("rounded-3xl p-4 border space-y-3", palette.card)}>
+          <div className={cn("relative z-20 rounded-3xl p-4 border space-y-3", palette.card)}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="relative shrink-0">
@@ -357,7 +357,7 @@ const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initia
           </div>
         ) : (
           <div className={cn(
-            "relative rounded-3xl p-5 border-2 border-dashed overflow-hidden",
+            "relative z-20 rounded-3xl p-5 border-2 border-dashed",
             isDark ? "border-amber-500/40 bg-amber-500/5" : "border-amber-500/50 bg-amber-50"
           )}>
             <div className="absolute -top-8 -left-8 w-32 h-32 bg-amber-400/20 rounded-full blur-2xl pointer-events-none" />

@@ -259,7 +259,7 @@ const HadithPage = () => {
         />
       </Helmet>
 
-      <div className="min-h-screen bg-background pb-28" dir="rtl">
+      <div className="min-h-screen bg-background pb-[calc(9rem+env(safe-area-inset-bottom))]" dir="rtl">
         <div className="fixed inset-0 islamic-pattern opacity-[0.04] pointer-events-none" />
 
         <HadithPageHeader bookmarkCount={bookmarks.length} />
@@ -322,7 +322,7 @@ const HadithPage = () => {
           ) : listError && !isSearchMode ? (
             <div className="px-6 py-16 text-center">
               <p className="text-base font-bold mb-2">تعذّر تحميل الأحاديث</p>
-              <p className="text-xs text-muted-foreground mb-4">حدث خطأ في الاتصال، وليست المشكلة في بحثك</p>
+              <p className="text-xs text-muted-foreground mb-4">تعذّر تحميل الأحاديث الآن؛ قد تكون خدمة الأحاديث غير متاحة، وليست المشكلة في بحثك</p>
               <Button size="sm" variant="outline" onClick={() => setListAttempt((a) => a + 1)}>إعادة المحاولة</Button>
             </div>
           ) : displayed.length === 0 ? (

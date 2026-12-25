@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "@/data/adhkar.json";
-import { searchAzkar, sectionIconKey, sectionInFilter, sectionProgress, type AzkarSection } from "./azkarRules";
+import { dailyAzkarProgress, searchAzkar, sectionIconKey, sectionInFilter, sectionProgress, type AzkarSection } from "./azkarRules";
 
 const sections = data as AzkarSection[];
 
@@ -28,4 +28,10 @@ describe("azkar sections", () => {
     const d = s.array[0];
     expect(sectionProgress(s, { [`${s.id}_${d.id}`]: d.count + 50 }).done).toBe(d.count);
   });
+  it("shows nonzero daily progress for a counted dhikr even when resume moves to another section", () => {
+    const s = sections[1]; const d = s.array[0]; const progress = { [`${s.id}_${d.id}`]: 1 };
+    expect(sectionProgress(s, progress).pct).toBeGreaterThan(0);
+    expect(dailyAzkarProgress(sections, progress)).toBeGreaterThan(0);
+  });
+
 });

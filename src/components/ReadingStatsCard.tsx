@@ -7,6 +7,8 @@ const ReadingStatsCard = ({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }
   const { stats, isLoading } = useReadingStats();
 
   const formatTime = (minutes: number) => {
+    if (minutes < 1) return `${Math.round(minutes * 60)} ثانية`;
+    minutes = Math.round(minutes);
     if (minutes < 60) return `${minutes} دقيقة`;
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;

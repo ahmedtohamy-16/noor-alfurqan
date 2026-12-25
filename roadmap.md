@@ -120,3 +120,12 @@
 ## Admin offering controls
 - [x] Add secure saved controls for home shortcuts, Pro visibility, benefits, prices and discount
 - [x] Keep Pro subscription closed; verify public display on mobile/desktop, validation and editor interactions (no admin account used)
+
+## Full live-site review — December 24
+- [ ] Prayer city selection, manual cities, method consistency and header location
+- [ ] Azkar progress and resume; company email signup and confirmed username allocation
+- [ ] Guest admin navigation freeze and shared hydration review
+- [ ] Hadith service resource use, truthful errors, shared icon, chips and bottom spacing
+- [ ] Dialog close placement, local theme preview and unobstructed saving
+- [ ] Reading time and daily stats, download inventory, ayah deep link and guest favorites
+- [ ] Reproduce mobile/desktop switching — awaiting owner screen recording

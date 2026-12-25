@@ -77,7 +77,7 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
   const invalidRequestedAyah = highlightAyah !== null && !validQuranReference(requestedReference);
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
   const { saveProgress } = useReadingProgress();
-  const { incrementPage } = useReadingStats();
+  const { incrementPage, addReadingTime } = useReadingStats();
   const { settings: readingSettings, updateSettings } = useReadingSettings();
   const [tafsirAyah, setTafsirAyah] = useState<{ number: number; text: string } | null>(null);
   const [shareAyah, setShareAyah] = useState<{ number: number; text: string } | null>(null);
@@ -215,6 +215,19 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
     return () => window.clearTimeout(id);
   }, [visiblePage, surahNumber, incrementPage]);
 
+  // Measure only foreground reading; flush fractions of a minute without fabricating old history.
+  useEffect(() => {
+    if (!surah) return;
+    let since = performance.now();
+    let visible = document.visibilityState === "visible";
+    const flush = () => { const now = performance.now(); if (visible && now > since) addReadingTime((now - since) / 60000); since = now; };
+    const visibility = () => { flush(); visible = document.visibilityState === "visible"; };
+    const timer = window.setInterval(flush, 15000);
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", flush);
+    return () => { flush(); clearInterval(timer); document.removeEventListener("visibilitychange", visibility); window.removeEventListener("pagehide", flush); };
+  }, [surah?.number, addReadingTime]);
+
   // Account-private listening progress, with an offline guest copy.
   const audioProgressKey = surah ? `noor:audioProgress:${surah.number}` : null;
   const [audioPosition, saveAudioPosition] = useSyncedState<{ ayahIndex: number; updatedAt: number } | null>("audio_progress", surahNumber || "none", null, audioProgressKey || undefined);
@@ -243,12 +256,12 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
       const timer = setTimeout(() => {
         const element = ayahRefs.current[ayahNum];
         if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "center" });
+          element.scrollIntoView({ behavior: "instant", block: "center" });
         }
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [highlightAyah, invalidRequestedAyah, surah]);
+  }, [highlightAyah, invalidRequestedAyah, surah, readingSettings.fontSize, readingSettings.lineHeight]);
 
   useEffect(() => {
     if (invalidRequestedAyah) {

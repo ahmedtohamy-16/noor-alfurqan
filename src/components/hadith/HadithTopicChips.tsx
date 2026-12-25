@@ -21,7 +21,7 @@ const HadithTopicChips = ({ selected, onToggle }: Props) => {
       className="overflow-x-auto scrollbar-none px-4"
       style={{ scrollbarWidth: "none" }}
     >
-      <div className="flex items-center gap-2 min-w-max py-1" dir="rtl">
+      <div className="flex items-center gap-2 w-max py-1" dir="rtl">
         {HADITH_TOPICS.map((t) => {
           const active = selected.includes(t.id);
           const Icon = TOPIC_ICONS[t.id] ?? Heart;

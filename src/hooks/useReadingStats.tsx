@@ -1,8 +1,10 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSyncedState } from "./useSyncedState";
 import { queueUserState, getUserRow } from "@/lib/userStateStore";
 import { useAuth } from "./useAuth";
 
+
+import { addReadingSession, currentReadingTotals } from "@/lib/readingStatsRules";
 
 interface ReadingStats {
   pagesRead: number;
@@ -26,34 +28,13 @@ export const useReadingStats = () => {
     todayPagesRead: 0,
   }, LOCAL_STORAGE_KEY);
 
+  const [hydrated, setHydrated] = useState(false);
+  const [now, setNow] = useState(new Date(0));
+  useEffect(() => { setHydrated(true); const update = () => setNow(new Date()); update(); const id = setInterval(update, 60000); return () => clearInterval(id); }, []);
+
   const updateStats = useCallback((pagesReadInSession: number, readingTimeMinutes: number) => {
     setStats((prev) => {
-      const today = new Date().toDateString();
-      const lastSession = prev.lastSessionDate ? new Date(prev.lastSessionDate).toDateString() : "";
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      
-      let newStreak = prev.streakDays;
-      if (lastSession !== today) {
-        if (lastSession === yesterday.toDateString()) {
-          newStreak = prev.streakDays + 1;
-        } else if (!lastSession) {
-          newStreak = 1;
-        } else {
-          newStreak = 1;
-        }
-      }
-
-      const newStats: ReadingStats = {
-        pagesRead: prev.pagesRead + pagesReadInSession,
-        totalReadingTime: prev.totalReadingTime + readingTimeMinutes,
-        sessionsCount: lastSession !== today ? prev.sessionsCount + 1 : prev.sessionsCount,
-        lastSessionDate: new Date().toISOString(),
-        streakDays: newStreak,
-        todayPagesRead: lastSession === today 
-          ? prev.todayPagesRead + pagesReadInSession 
-          : pagesReadInSession,
-      };
+      const newStats = addReadingSession(prev, pagesReadInSession, readingTimeMinutes);
 
       if (user) {
         const date = new Date().toLocaleDateString("en-CA");
@@ -77,7 +58,7 @@ export const useReadingStats = () => {
   }, [updateStats]);
 
   return {
-    stats,
+    stats: hydrated ? currentReadingTotals(stats, now) : stats,
     isLoading: status.isLoading,
     updateStats,
     incrementPage,

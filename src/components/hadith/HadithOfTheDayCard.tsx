@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { hadithPreview } from "@/lib/hadithDisplayRules";
 import { arabicDigits } from "@/lib/displayFormat";
-import { Share2, Sparkles, Loader2 } from "lucide-react";
+import { Share2, BookOpen, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Hadith } from "@/data/hadithBooks";
 import { getBookById } from "@/data/hadithBooks";
@@ -20,7 +20,7 @@ const HadithOfTheDayCard = ({ hadith, loading, onShare }: Props) => {
     <div className="relative overflow-hidden rounded-2xl mx-4 mt-2 border border-primary/25 bg-card shadow-sm">
       <div className="relative p-6 text-card-foreground">
         <div className="flex items-center gap-2 mb-4 text-primary">
-          <Sparkles className="w-4 h-4" />
+          <span className="w-11 h-11 shrink-0 rounded-xl bg-primary text-primary-foreground flex items-center justify-center"><BookOpen className="w-5 h-5" /></span>
           <span className="text-[11px] font-semibold tracking-wide uppercase opacity-90">
             حديث اليوم
           </span>

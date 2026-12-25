@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { arabicDigits as ar } from "@/lib/displayFormat";
-import { AZKAR_FILTERS, searchAzkar, sectionInFilter, sectionProgress, type AzkarFilter, type AzkarSection, type AzkarDhikr } from "@/lib/azkarRules";
+import { dailyAzkarProgress, AZKAR_FILTERS, searchAzkar, sectionInFilter, sectionProgress, type AzkarFilter, type AzkarSection, type AzkarDhikr } from "@/lib/azkarRules";
 import { sectionIcon } from "./sectionIcons";
 import DhikrText from "./DhikrText";
 import { toast } from "sonner";
@@ -76,7 +76,7 @@ export function AzkarHome({ sections, progress, searchQuery, onSearch, onOpen, m
   const [last] = useSyncedState<{ id: number; index: number } | null>("azkar_preferences", "last_position", null, LAST_KEY);
   const lastSection = sections.find((s) => s.id === last?.id) ?? sections[0];
   const lastIndex = last && lastSection.id === last.id ? Math.min(last.index, lastSection.array.length - 1) : 0;
-  const lastPct = sectionProgress(lastSection, progress).pct;
+  const lastPct = dailyAzkarProgress(sections, progress);
   const results = useMemo(() => searchAzkar(sections, searchQuery), [sections, searchQuery]);
   const shown = sections.filter((s) => sectionInFilter(s, filter, favs));
   const grid = filter === "all" ? shown.slice(0, 12) : shown;

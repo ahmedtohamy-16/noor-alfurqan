@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/lib/router-compat';
 import { CheckCircle2, Download, Loader2, Pause, Play, RotateCcw, Save, Trash2, XCircle, Clock, HardDrive, ListChecks, X } from 'lucide-react';
 import Header from '@/components/Header';
+import { listQuranTextDownloads, subscribeOfflineText, type QuranTextDownload } from '@/lib/offlineQuran';
 import QuranTextDownloads from '@/components/QuranTextDownloads';
 import MediaDownloads from '@/components/MediaDownloads';
 import { useMediaDownloads } from '@/lib/mediaDownloads';
@@ -46,7 +47,12 @@ const DownloadsPage = () => {
   const downloads = useAyahDownloads();
   const media = useMediaDownloads();
   const limit = useDownloadStorageLimit();
-  const used = downloads.reduce((n, d) => n + (d.status === 'completed' ? d.size || 0 : 0), 0) + media.reduce((n, d) => n + (d.status === 'completed' ? d.size : 0), 0);
+  const [textDownloads, setTextDownloads] = useState<QuranTextDownload[]>([]);
+  useEffect(() => { let active = true; const refresh = () => { void listQuranTextDownloads().then(items => { if (active) setTextDownloads(items); }).catch(() => {}); }; refresh(); const unsubscribe = subscribeOfflineText(refresh); return () => { active = false; unsubscribe(); }; }, []);
+  const audioUsed = downloads.reduce((n, d) => n + (d.status === 'completed' ? d.size || 0 : 0), 0) + media.reduce((n, d) => n + (d.status === 'completed' ? d.size : 0), 0);
+  const textUsed = textDownloads.reduce((n, d) => n + d.size, 0);
+  const used = audioUsed + textUsed;
+  const savedCount = downloads.filter(d => d.status === 'completed').length + media.filter(d => d.status === 'completed').length + textDownloads.length;
   const [rangeOpen, setRangeOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -131,15 +137,15 @@ const DownloadsPage = () => {
             <span className="text-xs text-muted-foreground">على هذا الجهاز</span>
           </div>
           <div className="flex flex-wrap justify-between gap-2 text-sm arabic-digits">
-            <span>{sizeLabel(used)} من {sizeLabel(limit)}</span>
-            <span className="text-muted-foreground">متبقي {sizeLabel(Math.max(0, limit - used))}</span>
+            <span>الإجمالي: {sizeLabel(used)}</span>
+            <span className="text-muted-foreground">الصوت: {sizeLabel(audioUsed)} من {sizeLabel(limit)}</span>
           </div>
-          <Progress value={Math.min(100, used / limit * 100)} aria-valuenow={Math.min(100, used / limit * 100)} className="h-2 bg-muted" />
+          <Progress value={Math.min(100, audioUsed / limit * 100)} aria-valuenow={Math.min(100, audioUsed / limit * 100)} className="h-2 bg-muted" />
           <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-            <span className="arabic-digits">{ar(counts.completed)} ملفات محفوظة</span>
-            <span className="arabic-digits">العادي: ١٠ ميجا · برو: ١٠٠ ميجا</span>
+            <span className="arabic-digits">{ar(savedCount)} ملفات محفوظة</span>
+            <span className="arabic-digits">حد الصوت: العادي ١٠ ميجا · برو ١٠٠ ميجا</span>
           </div>
-          {used >= limit && <p className="text-sm text-destructive">وصلت لحد المساحة؛ احذف بعض الملفات لإضافة تنزيلات جديدة.</p>}
+          {audioUsed >= limit && <p className="text-sm text-destructive">وصلت لحد المساحة؛ احذف بعض الملفات لإضافة تنزيلات جديدة.</p>}
         </section>
 
         <QuranTextDownloads />

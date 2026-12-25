@@ -70,5 +70,11 @@ export function searchAzkar(sections: AzkarSection[], query: string, perSection 
 export function sectionProgress(s: AzkarSection, progress: Record<string, number>) {
   let done = 0, total = 0;
   for (const d of s.array) { total += d.count; done += Math.min(d.count, progress[`${s.id}_${d.id}`] || 0); }
-  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+  return { done, total, pct: total ? Math.ceil((done / total) * 100) : 0 };
+}
+
+/** Daily completion uses every section, not the newly opened resume section. */
+export function dailyAzkarProgress(sections: AzkarSection[], progress: Record<string, number>) {
+  const totals = sections.reduce((sum, section) => { const p = sectionProgress(section, progress); return { done: sum.done + p.done, total: sum.total + p.total }; }, { done: 0, total: 0 });
+  return totals.total ? Math.ceil(totals.done / totals.total * 100) : 0;
 }

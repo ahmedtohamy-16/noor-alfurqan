@@ -14,7 +14,7 @@ import {
   Outlet as TSOutlet,
 } from "@tanstack/react-router";
 import { searchFromQuery } from "@/lib/linkSearch";
-import { useMemo, useCallback, forwardRef, type ComponentProps, type ReactNode } from "react";
+import { useMemo, useCallback, useEffect, forwardRef, type ComponentProps, type ReactNode } from "react";
 
 // ---------- shared URL parsing ----------
 
@@ -145,8 +145,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 // ---------- Navigate ----------
 
 export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
-  const { pathname, search, hash } = parseTo(to);
-  return <TSNavigate to={pathname as never} search={search as never} hash={hash} state={state as never} replace={replace} />;
+  const navigate = useNavigate();
+  useEffect(() => { navigate(to, { replace, state }); }, [navigate, to, replace, state]);
+  return null;
 }
 
 // ---------- Outlet ----------

@@ -1,3 +1,4 @@
+import CitySearchCombobox from "./CitySearchCombobox";
 import { recommendedPrayerMethod } from "@/lib/prayerMethods";
 import { useState, useEffect } from "react";
 import { MapPin, Navigation, Loader2, Check, AlertCircle } from "lucide-react";
@@ -41,6 +42,8 @@ const LocationPickerModal = ({ open, onOpenChange }: LocationPickerModalProps) =
 
   useEffect(() => {
     if (!open) return;
+    setSelectedCountry(settings.country_code || "");
+    setSelectedCity(null);
     setSelectedMethod(settings.prayer_method || recommendedPrayerMethod(settings.country_code));
     setSelectedMadhab(settings.prayer_madhab || 0);
   }, [open, settings.prayer_method, settings.prayer_madhab, settings.country_code]);
@@ -80,7 +83,7 @@ const LocationPickerModal = ({ open, onOpenChange }: LocationPickerModalProps) =
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md arabic-ui" dir="rtl">
+      <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto arabic-ui" dir="rtl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" />
@@ -147,11 +150,15 @@ const LocationPickerModal = ({ open, onOpenChange }: LocationPickerModalProps) =
             </div>
           </div>
 
+          <CitySearchCombobox placeholder="ابحث عن مدينتك..." onSelect={(city) => {
+            setSelectedCountry(city.country_code); setSelectedCity(city);
+            setSelectedMethod(settings.prayer_method || recommendedPrayerMethod(city.country_code));
+          }} />
           {/* Country selector */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">الدولة</label>
             <Select value={selectedCountry} onValueChange={handleCountryChange}>
-              <SelectTrigger className="h-12">
+              <SelectTrigger aria-label="الدولة" className="h-12">
                 <SelectValue placeholder="اختر الدولة" />
               </SelectTrigger>
               <SelectContent>
@@ -172,7 +179,7 @@ const LocationPickerModal = ({ open, onOpenChange }: LocationPickerModalProps) =
                 value={selectedCity?.name_ar || ""}
                 onValueChange={handleCitySelect}
               >
-                <SelectTrigger className="h-12">
+                <SelectTrigger aria-label="المدينة" className="h-12">
                   <SelectValue placeholder="اختر المدينة" />
                 </SelectTrigger>
                 <SelectContent>

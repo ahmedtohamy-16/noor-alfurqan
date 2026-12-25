@@ -17,7 +17,7 @@ export function useSyncedState<T>(namespace: string, key: string, defaultValue: 
   useSyncExternalStore(subscribeGuest, () => guestRevision, () => guestRevision);
   useEffect(() => { activateUserState(user?.uid || null); if (user) void loadUserState(user.uid); }, [user?.uid]);
   let value = defaultValue;
-  if (user) {
+  if (user && hydrated) {
     const payload = getUserRow(user.uid, namespace, key);
     if (payload && 'value' in payload) value = payload.value as T;
   } else if (guestKey && hydrated) {

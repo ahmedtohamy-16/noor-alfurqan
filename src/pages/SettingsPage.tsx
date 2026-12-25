@@ -102,7 +102,7 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-48">
+    <div className={`${theme === "dark" ? "dark" : "light-preview"} min-h-screen bg-background pb-32`}>
       <Header />
 
       <main className="container mx-auto px-4 py-8 arabic-ui">
@@ -421,9 +421,9 @@ const SettingsPage = () => {
           </section>
         </div>
       </main>
-      <div className="fixed inset-x-0 bottom-20 z-40 px-4 pointer-events-none">
+      <div className="sticky bottom-20 z-40 px-4 mt-6 pointer-events-none">
         <div className="max-w-2xl mx-auto border border-border bg-background/95 backdrop-blur-lg shadow-lg rounded-lg p-3 pointer-events-auto flex items-center justify-between gap-3 arabic-ui" dir="rtl">
-          <p role="status" className="text-sm text-muted-foreground flex-1 min-w-0">{saving ? "جارٍ حفظ إعداداتك…" : dirty ? "تغييرات غير محفوظة" : saved ? "تم الحفظ" : "الإعدادات المحفوظة"}</p>
+          <p role="status" className="text-sm text-muted-foreground flex-1 min-w-0">{saving ? "جارٍ حفظ إعداداتك…" : dirty ? "معاينة محلية — اضغط حفظ لتطبيقها" : saved ? "تم الحفظ" : "الإعدادات المحفوظة"}</p>
           <Button aria-label="إلغاء التغييرات" title="إلغاء التغييرات" size="icon" variant="ghost" className="h-11 w-11 shrink-0" disabled={!dirty || saving} onClick={resetDraft}><RotateCcw className="w-5 h-5" /></Button>
           <Button className="h-11 gap-2 shrink-0" disabled={!dirty || saving || isLoading} onClick={handleSave}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}حفظ</Button>
         </div>
