@@ -268,7 +268,7 @@ const HadithPage = () => {
           {dayError && !hadithOfDay ? (
             <div className="mx-4 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-center">
               <p className="text-sm font-bold mb-1">تعذّر تحميل حديث اليوم</p>
-              <p className="text-xs text-muted-foreground mb-3">تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى</p>
+              <p className="text-xs text-muted-foreground mb-3">خدمة الأحاديث غير متاحة الآن؛ حاول مرة أخرى بعد قليل</p>
               <Button size="sm" variant="outline" onClick={retryDay}>إعادة المحاولة</Button>
             </div>
           ) : (
@@ -316,7 +316,7 @@ const HadithPage = () => {
             <HadithSkeleton />
           ) : searchError && isSearchMode ? (
             <div role="alert" className="px-6 py-16 text-center">
-              <p className="text-base font-bold mb-4">تعذّر الاتصال للبحث في الأحاديث</p>
+              <p className="text-base font-bold mb-4">تعذّر البحث في خدمة الأحاديث الآن</p>
               <Button size="sm" variant="outline" onClick={() => setSearchAttempt(value => value + 1)}>إعادة المحاولة</Button>
             </div>
           ) : listError && !isSearchMode ? (

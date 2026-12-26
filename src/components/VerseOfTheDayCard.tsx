@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { BookOpen, Share2, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,9 +46,8 @@ const VERSES = [
 
 const VerseOfTheDayCard = () => {
   const navigate = useNavigate();
-  const dayIndex = Math.floor(
-    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86_400_000
-  );
+  const [dayIndex, setDayIndex] = useState(0);
+  useEffect(() => { const now = new Date(); setDayIndex(Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86_400_000)); }, []);
   const verse = VERSES[dayIndex % VERSES.length];
 
   const handleShare = async (e: React.MouseEvent) => {

@@ -256,7 +256,9 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
       const timer = setTimeout(() => {
         const element = ayahRefs.current[ayahNum];
         if (element) {
-          element.scrollIntoView({ behavior: "instant", block: "center" });
+          const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 56;
+          const barHeight = readingBarRef.current?.getBoundingClientRect().height ?? 44;
+          window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - headerHeight - barHeight - 24, behavior: "instant" });
         }
       }, 500);
       return () => clearTimeout(timer);
@@ -531,8 +533,9 @@ const SurahPage = ({ initialAyahs }: { initialAyahs?: QuranAyah[] }) => {
                 return (
                   <span 
                     key={ayah.number} 
+                    data-testid={`ayah-${ayah.numberInSurah}`}
                     data-ayah-number={ayah.numberInSurah}
-                    className="inline"
+                    className={highlightAyah && parseInt(highlightAyah) === ayah.numberInSurah ? "block" : "inline"}
                     ref={(el) => { ayahRefs.current[ayah.numberInSurah] = el; }}
                   >
                     <AyahOptionsMenu

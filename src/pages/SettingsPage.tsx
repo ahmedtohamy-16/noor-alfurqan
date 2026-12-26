@@ -59,12 +59,12 @@ const SettingsPage = () => {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [wirdTime, setWirdTime] = useState(savedSettings.daily_wird_time.slice(0, 5));
-  const resetDraft = () => {
+  const syncDraft = () => {
     setSettings(savedSettings); setReadingSettings(savedReading); setDraftTheme(savedTheme);
     setReciterId(selectedReciter.id); setWirdTime(savedSettings.daily_wird_time.slice(0, 5));
-    setDirty(false); setSaved(false);
   };
-  useEffect(() => { if (!dirty) resetDraft(); }, [JSON.stringify(savedSettings), JSON.stringify(savedReading), savedTheme, selectedReciter.id]);
+  const resetDraft = () => { syncDraft(); setDirty(false); setSaved(false); };
+  useEffect(() => { if (!dirty) syncDraft(); }, [JSON.stringify(savedSettings), JSON.stringify(savedReading), savedTheme, selectedReciter.id]);
   const updateSettings = (patch: Partial<typeof settings>) => { setSettings(previous => ({ ...previous, ...patch })); setDirty(true); setSaved(false); };
   const updateReadingSettings = (patch: Partial<typeof readingSettings>) => { setReadingSettings(previous => ({ ...previous, ...patch })); setDirty(true); setSaved(false); };
   const toggleTheme = () => { setDraftTheme(previous => previous === "dark" ? "light" : "dark"); setDirty(true); setSaved(false); };

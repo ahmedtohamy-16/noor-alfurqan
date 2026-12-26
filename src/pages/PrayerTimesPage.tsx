@@ -1,5 +1,6 @@
 import { usePrayerSchedule } from "@/hooks/usePrayerSchedule";
 import { rememberFajrTime, arabicDigits } from "@/lib/displayFormat";
+import { prayerMethods } from "@/data/locationData";
 import { recommendedPrayerMethod } from "@/lib/prayerMethods";
 import { arabicCityLabel, hasLocationCoordinates } from "@/lib/cityNames";
 import { useState, useEffect, useMemo } from "react";
@@ -159,6 +160,7 @@ const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initia
     setIsDetecting(true);
     try {
       const ok = await autoDetectLocation();
+      if (ok && useLink) navigate("/prayer-times", { replace: true });
       if (!ok) {
         toast.error("تعذّر تحديد موقعك", {
           description: "يمكنك إعادة المحاولة أو اختيار مدينتك يدوياً.",
@@ -182,7 +184,8 @@ const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initia
     }
     setIsDetecting(true);
     try {
-      await updateLocation(city.latitude, city.longitude, city.name_ar, { country_code: city.country_code, prayer_method: settings.prayer_method || recommendedPrayerMethod(city.country_code) });
+      await updateLocation(city.latitude, city.longitude, city.name_ar, { country_code: city.country_code, prayer_method: savedSettings.prayer_method || recommendedPrayerMethod(city.country_code) });
+      if (useLink) navigate("/prayer-times", { replace: true });
     } catch {
       toast.error("تعذّر تحديث الموقع", {
         action: { label: "إعادة المحاولة", onClick: () => handleCityPick(city) },
@@ -323,6 +326,7 @@ const PrayerTimesPage = ({ linkedCity, explicitCity = false, initialDays, initia
                   </p>
                   <h2 className="font-bold text-base truncate">{arabicCityLabel(settings.city_name)}</h2>
                   <p className={cn("text-[10px]", palette.subText)} dir="ltr">{tzLabel}</p>
+                  <p className="text-xs text-muted-foreground" data-testid="prayer-method">{prayerMethods.find(p => p.id === context.method)?.name}</p>
                 </div>
               </div>
               <div className="flex flex-col gap-1.5 shrink-0">
